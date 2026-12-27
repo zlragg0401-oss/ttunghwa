@@ -144,7 +144,7 @@ export const EV={
  fest:{get n(){return by(['골목 눈꽃 축제','골목 벚꽃 축제','여름밤 야시장','골목 가을 잔치'])},get h(){return by(['눈꽃 축제','벚꽃 축제','여름밤 야시장','가을 잔치'])},d:'손님이 많아지고, 모든 메뉴를 20% 더 받아요.'},
  critic:{n:'맛 평론가의 방문',h:'맛 평론가의 방문',d:'오늘 손님 중에 평론가가 있어요. 전부 완벽하게 내면 10,000원!'}};
 const KEY='ttunghwa-3d-v2';
-const fresh=()=>({v:1,day:1,money:5000,up:{},hearts:{},inv:{bpb:26,bean:21,em:21},long:1,met:{},cook:{},total:0,served:0,best:{},rep:0,place:0,mv:0,mvd:0,dep:0,sty:{w:0,t:0,c:0},own:{},dl:0,dlo:1,dr:[0,0],told:{},mem:{},prd:{},pr:{},tm:0,tune:0,photo:'',off:{},star:'',sets:[],bd:0,rec:{},pd:0,pend:0,pendr:0,sn:0,sd:0,sc:0,sv:0,sday:0,sea:{},mid:null,al:{},alo:{},alb:0,fd:0,fpic:'',ease:'easy',seen:{},snd:{m:1,s:1},gfx:0});
+const fresh=()=>({v:1,day:1,money:5000,up:{},hearts:{},inv:{bpb:26,bean:21,em:21},long:1,met:{},cook:{},total:0,served:0,best:{},rep:0,place:0,mv:0,mvd:0,dep:0,sty:{w:0,t:0,c:0},own:{},dl:0,dlo:1,dr:[0,0],told:{},mem:{},prd:{},pr:{},tm:0,tune:0,photo:'',off:{},star:'',sets:[],bd:0,rec:{},pd:0,pend:0,pendr:0,sn:0,sd:0,sc:0,sv:0,sday:0,sea:{},mid:null,al:{},alo:{},alb:0,yd:0,yn:0,fd:0,fpic:'',ease:'easy',seen:{},snd:{m:1,s:1},gfx:0});
 export let S=fresh();
 // three shops can be kept side by side; the first place is the one from before there were several
 const SL_=i=>i?KEY+'-'+(i+1):KEY,read=i=>{try{const s=JSON.parse(localStorage.getItem(SL_(i)));return s&&s.day&&(s.day>1||s.total>0||s.place||s.mid)?s:null}catch(e){return null}};
@@ -194,14 +194,16 @@ export function buy(k,n){const c=cost(k),m=Math.max(0,Math.min(n,cap(k)-inv(k),M
 export function gifts(){const g=[];for(const k of IK)if(openIng(k)&&S.inv[k]==null){S.inv[k]=Math.round(ING[k].base*.9);g.push(k)}return g}
 export const lvl=()=>{let i=0;LV.forEach((l,j)=>{if(S.rep>=l[0])i=j});return i};
 export const fee=d=>d<2?0:Math.min(8000,1500+500*(d-2))+(S.place?4000:0);
+// tables out in the alley: what they cost, and whether they are there
+export const YDP=1500000;const yd=()=>S.place&&S.yd?1:0;
 export function rules(){const e=S.ease==='easy',k=Math.min(1,(S.day-1)/8),u=S.up;
- return {len:e?200:225,pat:(e?95:68)*(u.lantern?1.25:1)*(u.radio?1.15:1)*(S.place?1.12:1)*(S.place&&u.cheong?1.1:1),gap:((e?15:11)-(e?4.5:4)*k)/(u.board?1.15:1)/(S.place&&e?1.12:1)/(S.place&&u.moon?1.1:1),max:Math.min(5,Math.round((e?2.4:3)+k*2.2))+(S.place&&!e?1:0),dlv:e?[.12,.38,.62]:[.12,.38,.62],eta:e?95:75,late:e?120:95,tip:1+.1*['cat','plant','card',...(S.place?['screen']:[])].filter(x=>u[x]).length+.05*lvl()}}
+ return {len:e?200:225,pat:(e?95:68)*(u.lantern?1.25:1)*(u.radio?1.15:1)*(S.place?1.12:1)*(S.place&&u.cheong?1.1:1),gap:((e?15:11)-(e?4.5:4)*k)/(u.board?1.15:1)/(S.place&&e?1.12:1)/(S.place&&u.moon?1.1:1)/(yd()?1.12:1),max:Math.min(5,Math.round((e?2.4:3)+k*2.2))+(S.place&&!e?1:0)+yd(),dlv:e?[.12,.38,.62]:[.12,.38,.62],eta:e?95:75,late:e?120:95,tip:1+.1*['cat','plant','card',...(S.place?['screen']:[])].filter(x=>u[x]).length+.05*lvl()}}
 // ---- open until three guests have left hungry. One hour in the shop lasts HOUR seconds, the last of them quiet
 export const HOUR=95,CALM=17;
 const HEV=[null,'school','critic','snow','fest',null];
 export const hourEv=h=>HEV[h%6];
 export const hourN=h=>{const t=(17+h)%24,n=(t+11)%12+1;return(!t?'밤 ':t<5?'새벽 ':t<11?'아침 ':t<17?'낮 ':t<20?'저녁 ':'밤 ')+n+'시'};
-export function hourRules(h){const e=S.ease==='easy',r=rules();return{...r,len:1e9,gap:Math.max(e?5.6:4.2,(e?12.5:10.8)*Math.pow(e?.935:.915,h))/(S.up.board?1.08:1),pat:r.pat*Math.max(.5,1.12*Math.pow(e?.968:.953,h)),max:Math.min((S.place?6:5),(3+h*.5)|0)}}
+export function hourRules(h){const e=S.ease==='easy',r=rules();return{...r,len:1e9,gap:Math.max(e?5.6:4.2,(e?12.5:10.8)*Math.pow(e?.935:.915,h))/(S.up.board?1.08:1),pat:r.pat*Math.max(.5,1.12*Math.pow(e?.968:.953,h)),max:Math.min((S.place?6:5)+yd(),(3+h*.5)|0)}}
 export const recKey=()=>S.ease==='busy'?'busy':'easy';
 const R=Math.random;
 export function genOrder(ev,npc){
