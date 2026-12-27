@@ -2,6 +2,8 @@
 import {THREE,E,B,V,glb,tex,env,baked,canvasTex,clone,shadows,rr,R,lerp,clamp,img} from './engine.js';
 import {S,STY} from './data.js';
 import {Person,stranger} from './people.js';
+// shared by every car and bike that goes by
+const PL1=new THREE.PlaneGeometry(1,1),PL2=new THREE.PlaneGeometry(2.1,.62).rotateX(-Math.PI/2);
 const W={cars:[],walk:[],deco:{},place:0,shop:null,out:new THREE.Group(),stall:new THREE.Group()};export {W};
 // float geometry with node transforms applied; one group per named part
 function parts(g){const flat=o=>{const s=o.geometry,m=o.matrixWorld,q=new THREE.BufferGeometry(),n=s.attributes.position.count,nm=new THREE.Matrix3().getNormalMatrix(m),v=V();
@@ -117,13 +119,13 @@ export function setCar(c,k,col){const T=CARS[k],o=c.o;o.clear();c.r=T.r;c.wh=[];
  for(const x of T.ax)for(const s of[-1,1]){const g=new THREE.Group(),w=clone(T.wh?'car_w_'+T.wh:'car_wheel');g.position.copy(B(x,s*(T.w-(T.wh?.11:.15)),T.r));g.scale.setScalar(T.r/(T.wh?.32:.33));if(s>0)g.rotation.y=Math.PI;w.traverse(m=>{if(m.isMesh){if(m.material.name==='carbody')m.material=c.paint;lit(m.material)}});g.add(w);w.s=s>0?1:-1;o.add(g);c.wh.push(w)}
  const q=E.M.carlit||(E.M.carlit=[new THREE.SpriteMaterial({map:E.soft,color:'#ffe2a0',transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false}),new THREE.MeshBasicMaterial({map:E.soft,color:'#ffcf86',transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false}),new THREE.MeshBasicMaterial({map:E.soft,color:'#0a0a18',transparent:true,opacity:.75,depthWrite:false})]);
  for(const s of[-1,1]){const h=new THREE.Sprite(q[0]);h.scale.setScalar(.75);h.position.copy(B(T.f+.06,s*(T.ly||T.w-.25),T.lz||.68));o.add(h)}
- const pl=new THREE.PlaneGeometry(1,1),fl=(m,x,w,d,y)=>{const e=new THREE.Mesh(pl,m);e.rotation.x=-Math.PI/2;e.scale.set(w,d,1);e.position.set(x,y,0);e.renderOrder=1;o.add(e)};fl(q[2],0,T.f*2.7,T.w*3.2,.012);fl(q[1],T.f+1.5,3.6,2.1,.016)}
+ const pl=PL1,fl=(m,x,w,d,y)=>{const e=new THREE.Mesh(pl,m);e.rotation.x=-Math.PI/2;e.scale.set(w,d,1);e.position.set(x,y,0);e.renderOrder=1;o.add(e)};fl(q[2],0,T.f*2.7,T.w*3.2,.012);fl(q[1],T.f+1.5,3.6,2.1,.016)}
 // ---- two wheels: a bicycle on the way home from the shops, a scooter with somebody's dinner. They keep to the near kerb
 const TWO={bike:{r:.33,ax:[-.52,.52],v:[1.7,2.2],y:.36,c:['#2f8f86','#c9554a','#e0a93a','#5b7fb8']},moto:{r:.24,ax:[-.60,.56],v:[3.0,3.8],y:.20,c:['#e8b23a','#4aa79a','#d9604a']}};
 function setBike(c,k){const T=TWO[k],o=c.o;c.p?.dispose();o.clear();c.k=k;c.r=T.r;c.wh=[];c.paint||=E.P.car_bike.children.find(m=>m.material.name==='carbody').material.clone();c.paint.color.set(T.c[R()*T.c.length|0]);lit(c.paint);
  const dress=q=>q.traverse(m=>{if(m.isMesh){if(m.material.name==='carbody')m.material=c.paint;else lit(m.material)}});const b=clone('car_'+k);dress(b);o.add(b);for(const x of T.ax){const w=clone('car_w_'+k);dress(w);w.position.set(x,T.r,0);o.add(w);c.wh.push(w)}
  const p=c.p=new Person(k==='moto'?{n:'태호 씨'}:R()<.25?{n:'다은이'}:stranger(),1);p.o.rotation.y=Math.PI/2;p.o.position.set(k==='bike'?-.20:-.24,T.y,0);p.o.children.at(-1).visible=false;o.add(p.o);
- const q=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.62).rotateX(-Math.PI/2),E.M.carlit?E.M.carlit[2]:new THREE.MeshBasicMaterial({map:E.soft,color:'#0a0a18',transparent:true,opacity:.7,depthWrite:false}));q.position.y=.012;q.renderOrder=1;o.add(q);
+ const q=new THREE.Mesh(PL2,E.M.carlit?E.M.carlit[2]:new THREE.MeshBasicMaterial({map:E.soft,color:'#0a0a18',transparent:true,opacity:.7,depthWrite:false}));q.position.y=.012;q.renderOrder=1;o.add(q);
  if(k==='moto'&&E.M.carlit){const h=new THREE.Sprite(E.M.carlit[0]);h.scale.setScalar(.55);h.position.set(.60,.98,0);o.add(h)}}
 function ride(dt){const c=W.bike||(W.bike={o:new THREE.Group(),t:rr(3,7),v:0,n:0});if(!c.o.parent){c.o.visible=false;W.out.add(c.o)}if(W.quiet){c.v=0;c.t=rr(3,8);c.o.visible=false;return}
  if(!c.v){if((c.t-=dt)<0){const k=++c.n%2?'bike':'moto';setBike(c,k);c.v=rr(...TWO[k].v);c.a=0;c.o.position.copy(B(-14,k==='bike'?4.72:4.95,0));c.o.visible=true}return}

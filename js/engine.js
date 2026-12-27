@@ -10,7 +10,7 @@ export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*
 export const E={canvas:null,ren:null,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(58,1,.03,90),M:{},P:{},t:0,wall:0,speed:1,LK:{value:2.55},touch:matchMedia('(pointer:coarse)').matches};
 // ---------------- set up ----------------
 export const PAL=new THREE.Color('#2b3a70');
-export const fovOf=a=>a<.8?74:a<1.15?66:a<1.45?60:56,offOf=a=>a<.8?.04:.06;
+export const fovOf=a=>a<.8?74:a<1.15?66:a<1.45?60:56,offOf=a=>innerHeight<=520&&a>=1?.10:a<.8?.04:.06;
 export function redo(){const a=E.w/E.h;E.cam.fov=fovOf(a);E.cam.setViewOffset(E.w,E.h,0,Math.round(E.h*offOf(a)),E.w,E.h);E.cam.updateProjectionMatrix()}
 export function init(canvas){
  E.canvas=canvas;const r=E.ren=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
