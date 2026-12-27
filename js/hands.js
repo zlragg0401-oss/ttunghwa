@@ -8,7 +8,7 @@ class Hand{
   this.grab=new THREE.Group();this.fist.add(this.grab);shadows(this.fist);
   this.sh=V(side*.40,-.62,.30);this.w=0;this.p=V();this.goal=V();this.rx=this.ry=this.rz=0;this.tool='none';this.shown=1;this.busy=0;this.t=side}
  rest(){const h=Math.tan(E.cam.fov*Math.PI/360)*.55,w=h*E.cam.aspect;return V(this.side*Math.min(.36,w*.70),-h*(E.cam.aspect<1?.52:.60),-.55)}
- setTool(k){if(this.tool===k)return;this.tool=k;for(const q in this.tools)this.tools[q].visible=q===k;this.grab.position.set(...TIP[k]);this.w0=1;if(!this.busy)tw(.22,(e,t)=>{this.dip=Math.sin(t*Math.PI)*.16})}
+ setTool(k){if(this.tool===k)return;this.tool=k;for(const q in this.tools)this.tools[q].visible=q===k;this.grab.position.set(...TIP[k]);this.w0=1;if(!this.busy)tw(.13,e=>{this.dip=.09*(1-e)},'o')} // the new tool is in sight at once and comes up from below
  hold(o){this.grab.clear();if(o){this.grab.add(o);shadows(o)}}
  update(dt){const t=this.t+=dt;const rp=this.rest();rp.y+=Math.sin(t*1.6)*.004-(this.dip||0)-(1-this.shown)*.5;rp.x+=Math.cos(t*1.1)*.002;
   const s=this.side,yaw=-s*.50+this.ry*s;this.fist.rotation.set(.16+this.rx,yaw,this.rz*s,'YXZ');

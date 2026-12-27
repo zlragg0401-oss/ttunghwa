@@ -19,9 +19,12 @@ const mixc=(a,b,t)=>new THREE.Color(a).lerp(new THREE.Color(b),clamp(t));
 // what a hand carries for every ingredient: [hand, tool, part, scale]
 export const CARRY={bpb:['R','kettle'],stock:['R','kettle'],ketch:['R','bottle'],bean:['R','ladle','bean',1],cream:['R','ladle','cream',1],sea:['R','ladle','cream',1],sauce:['R','ladle','bean',1.2,'#d42a14'],egg:['R','ladle','bean',1.2,'#ffcf4d'],
  em:['L','tongs','skewer',1],tteok:['L','tongs','tteok',1.5],sheet:['L','tongs','sheet',1.6],cheese:['L','tongs','cheese',.9],bread:['L','tongs','bread',1.05],ham:['L','tongs','ham',1.05],cab:['L','tongs','cab',.9],kim:['L','tongs','kimraw',1.3],sq:['L','tongs','sqraw',1.2],ram:['L','tongs','noodle',1.25],shr:['L','tongs','shraw',1.1],sd:['L','tongs','roll',.6]};
-const POOL={bean:'#6b2420',cream:'#ffe9a8',sauce:'#d32a12',egg:'#ffc93c'};
+const POOL={bean:'#6b2420',cream:'#ffe9a8',sea:'#ffe9a8',sauce:'#d32a12',egg:'#ffc93c'};
 function scoop(k){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(.037,26,14),new THREE.MeshStandardMaterial({color:POOL[k],roughness:k==='bean'?.55:.2}));m.scale.set(1,k==='bean'||k==='cream'||k==='sea'?.62:.30,1);m.position.y=.020;g.add(m);if(k==='bean')for(let i=0;i<9;i++){const b=new THREE.Mesh(m.geometry,m.material),a=i*2.4,q=.008+.0026*i;b.scale.set(.26,.2,.2);b.position.set(Math.cos(a)*q,.043-.0012*i,Math.sin(a)*q);g.add(b)}return g}
-export function carried(k){const c=CARRY[k];if(!c||!c[2])return null;if(c[1]==='ladle')return scoop(k);if(c[2]==='skewer'){const g=skewer();g.rotation.z=-.5;return g}const g=food(c[2],{s:c[3]});if(c[4])tintTo(g,c[4]);if(c[1]==='ladle')g.position.y=.004;return g}
+const HELD={};
+// kept and used again, so that picking something up builds nothing new
+export const carried=k=>{const c=CARRY[k];if(!c||!c[2])return null;return HELD[k+(POOL[k]||'')]||=carry(k)};
+function carry(k){const c=CARRY[k];if(c[1]==='ladle')return scoop(k);if(c[2]==='skewer'){const g=skewer();g.rotation.z=-.5;return g}const g=food(c[2],{s:c[3]});if(c[4])tintTo(g,c[4]);if(c[1]==='ladle')g.position.y=.004;return g}
 export const skewer=()=>{const g=new THREE.Group();g.add(food('ecake'),food('stick'));return g};
 class Station{constructor(id,side,x){this.id=id;this.side=side;this.x=x;this.hits=[];this.g=new THREE.Group();E.scene.add(this.g)}
  hit(w,h,d,p,a,i){const m=hitbox(w,h,d,p,{st:this,a,i});E.scene.add(m);this.hits.push(m);return m}
@@ -45,31 +48,36 @@ class Bung extends Station{
   this.ket=clone('x_kettle');this.ket.position.copy(B(.56,.62,.952));this.ket.rotation.y=-2.5;shadows(this.ket);this.g.add(this.ket);this.hit(.24,.26,.24,B(.56,.62,1.07),'pick','bpb')}
  cam(){return[B(0,-.17,1.70),B(0,.95,1.175)]}
  items(){return['bpb','bean',...(open('bc')?['cream']:[]),...(open('bs')?['sea']:[])]}
- reset(){this.cur=null;this.m.forEach(m=>this.clear(m))}
- clear(m){m.busy=0;m.st=0;m.fill=0;m.kind=null;m.ck=null;m.q=2;for(const k of['bat','bean','cream','sea','fish'])m[k].visible=false;m.up.rotation.x=-1.72;m.f.rotation.z=0;m.f.position.y=0;m.ring.set(null)}
+ reset(){this.cur=this.aim=null;this.m.forEach(m=>this.clear(m))}
+ clear(m){m.busy=0;m.land=m.next=0;m.st=0;m.fill=0;m.kind=null;m.ck=null;m.q=2;for(const k of['bat','bean','cream','sea','fish'])m[k].visible=false;m.up.rotation.x=-1.72;m.f.rotation.z=0;m.f.position.y=0;m.ring.set(null)}
  ang(m){let a=(m.a+this.rot)%(Math.PI*2);if(a>Math.PI)a-=Math.PI*2;if(a<-Math.PI)a+=Math.PI*2;return a}
  turn(d){this.want+=d*Math.PI*2/N;snd('clank',.35,.8)}
  bring(m){this.want-=Math.round(this.ang(m)/(Math.PI*2/N))*Math.PI*2/N;snd('clank',.3,.8)}
  rings(){return this.m.filter(m=>m.ck&&Math.abs(this.ang(m))<=1.75).map(m=>({r:m.ring,a:'m',i:m.i}))}
  world(m,y=.03){return m.g.localToWorld(V(0,y,.0))}
  async tap(a,i){if(a==='pick'){G.pick(i);return}
-  const m=this.m[i];if(m.busy)return;if(Math.abs(this.ang(m))>1.75){this.bring(m);return}
-  const p=this.world(m);
+  const m=this.m[i];if(m.busy){if(m.land)m.next=1;return}if(Math.abs(this.ang(m))>1.75){this.bring(m);return}
+  const p=this.world(m),near=()=>.02+.07*(1-H.R.w);
   if(m.st===0){if(G.hold!=='bpb'){G.say('먼저 반죽 주전자를 들어요');G.flash('bpb')}return}   // pouring is a press: see press()
-  if(m.st===1){const k=G.hold;if(!FILL[k]){G.say(open('bc')?'팥이나 슈크림을 골라 올려요':'팥을 골라 올려요');G.flash('bean');return}if(!G.use(k))return;m.busy=1;m.kind=FILL[k];
-   await H.R.reach(p.clone().add(V(0,.06,0)),async()=>{const o=m[k];o.visible=true;snd('plop',.8);await tw(.16,(e,t)=>{o.scale.set(.6+.4*e,1.5-.5*e,.6+.4*e);o.position.y=.05*(1-e)+.004})},{rz:.7});m.st=2;m.busy=0;return}
-  if(m.st===2){m.busy=1;await H.R.reach(this.world(m,.12),()=>{snd('clank',.7);return tw(.24,e=>m.up.rotation.x=-1.72*(1-e),'i')},{stay:0});steam(p,.12,.3);snd('sizzle',.35);m.st=3;m.ck=new Cook(6*fast('mold'),8,9);m.busy=0;return}
+  if(m.st===1){const k=G.hold;if(!FILL[k]){G.say(open('bc')?'팥이나 슈크림을 골라 올려요':'팥을 골라 올려요');G.flash('bean');return}if(!G.use(k))return;m.busy=m.land=1;m.kind=FILL[k];
+   // a tap while the filling still lands is kept and closes the mould right after
+   await H.R.reach(p.clone().add(V(0,.06,0)),async()=>{const o=m[k];o.visible=true;snd('plop',.8);await tw(.12,(e,t)=>{o.scale.set(.6+.4*e,1.5-.5*e,.6+.4*e);o.position.y=.05*(1-e)+.004})},{rz:.7,d:near(),stay:0});m.st=2;m.busy=m.land=0;if(m.next){m.next=0;this.tap('m',i)}return}
+  if(m.st===2){m.busy=1;await H.R.reach(this.world(m,.12),()=>{snd('clank',.7);return tw(.2,e=>m.up.rotation.x=-1.72*(1-e),'i')},{stay:0,d:near()});steam(p,.12,.3);snd('sizzle',.35);m.st=3;m.ck=new Cook(6*fast('mold'),8,9);m.busy=0;return}
   if(m.st===3||m.st===4){const c=m.ck;if(c.ph===0){G.say(m.st===3?'아직 익는 중이에요':'거의 다 됐어요');return}m.busy=1;const q=Q(c);m.q=Math.min(m.q??2,q);
-   if(m.st===3){word(q,p);if(q===2){snd('perfect',.4,1.1);spark(p,6)}await H.R.reach(this.world(m,.05),()=>{snd('clank',.6,1.2);const z=m.f.rotation.z;return tw(.36,(e,t)=>{m.f.rotation.z=z+Math.PI*e;m.f.position.y=Math.sin(t*Math.PI)*.075})},{stay:0});m.st=4;m.ck=new Cook(5*fast('mold'),8,9);if(q===0)m.ck.t=99;snd('sizzle',.3);m.busy=0;return}
+   if(m.st===3){word(q,p);if(q===2){snd('perfect',.4,1.1);spark(p,6)}await H.R.reach(this.world(m,.05),()=>{snd('clank',.6,1.2);const z=m.f.rotation.z;return tw(.36,(e,t)=>{m.f.rotation.z=z+Math.PI*e;m.f.position.y=Math.sin(t*Math.PI)*.075})},{stay:0,d:near()});m.st=4;m.ck=new Cook(5*fast('mold'),8,9);if(q===0)m.ck.t=99;snd('sizzle',.3);m.busy=0;return}
    word(m.q,p);const f=m.fish;f.visible=true;m.bat.visible=m.bean.visible=m.cream.visible=m.sea.visible=false;m.f.rotation.z=0;tintTo(f,this.col(m));await tw(.2,e=>m.up.rotation.x=-1.72*e,'o');for(let k=0;k<4;k++)steam(p,.14,.3);snd(m.q?'perfect':'trash',.5);
    if(m.q===0){G.burn();await H.R.reach(p,()=>{f.visible=false;drops(p,8,[.2,.12,.1])})}
    else{if(m.q===2)spark(p,12);await H.R.reach(p,()=>{f.visible=false;G.add(m.kind,m.q,p)})}
    this.clear(m);m.busy=0}}
  col(m){return m.q===2?'#ffffff':m.q===1?'#d9a878':'#4a3428'}
+ // finger down on a mould that can take the next step: the hand sets off at once, the step itself waits for the finger to lift (it may still turn into a swipe)
+ down(a,i){const m=this.m[i];if(a!=='m'||m.busy||Math.abs(this.ang(m))>1.2)return;if(m.st===1?FILL[G.hold]&&inv(G.hold):m.st===2||m.st>2&&m.ck.ph>0)this.aim=m}
+ off(){if(!this.aim)return;this.aim=null;H.R.home(.2)}
  // press and hold with the kettle: batter runs while the finger is down
  press(a,i){const m=this.m[i];if(a!=='m'||m.st!==0||m.busy||G.hold!=='bpb'||Math.abs(this.ang(m))>1.75)return false;if(!m.fill&&!G.use('bpb'))return true;this.cur=m;snd('pour',.8);return true}
- release(){const m=this.cur;if(!m)return;this.cur=null;H.R.home(.25);if(m.fill<.72){G.say('조금 더 부어요. 꾹 누르고 있으면 돼요');return}m.st=1;m.q=m.fill>1.16?1:2;const p=this.world(m,.08);if(m.fill>1.16)G.pop('넘쳤어요!',p,'ok');else{G.pop('딱 좋아!',p,'good');spark(p,5)}m.ring.set(null)}
+ release(){this.off();const m=this.cur;if(!m)return;this.cur=null;H.R.home(.25);if(m.fill<.72){G.say('조금 더 부어요. 꾹 누르고 있으면 돼요');return}m.st=1;m.q=m.fill>1.16?1:2;const p=this.world(m,.08);if(m.fill>1.16)G.pop('넘쳤어요!',p,'ok');else{G.pop('딱 좋아!',p,'good');spark(p,5)}m.ring.set(null)}
  update(dt){const d=this.want-this.rot;this.rot+=d*Math.min(1,dt*11);if(Math.abs(d)>.03)this.tk=(this.tk||0)+dt;this.tt.rotation.y=this.rot;this.cr.visible=open('bc');this.hc.visible=open('bc');this.sr.visible=this.sb.visible=this.hs.visible=open('bs');if(this.sc!==S.sn){this.sc=S.sn;POOL.sea=FILC[S.sn];paint(this.sr,FILC[S.sn]);for(const m of this.m)paint(m.sea,FILC[S.sn])}this.ket.visible=G.hold!=='bpb';
+  if(this.aim)H.R.follow(this.world(this.aim,this.aim.st===1?.09:this.aim.st===2?.12:.05),this.aim.st===1?.62:0);
   if(this.cur){const m=this.cur,p=this.world(m,.10);m.fill+=dt*1.05;H.R.follow(p,.62);const s=H.R.tipWorld();for(let k=0;k<2;k++)drops(V(p.x+rr(-.004,.004),p.y-rr(0,.05),p.z),1,[1,.93,.7],.05,.014);m.bat.visible=true;const f=clamp(m.fill);m.bat.scale.set(.35+.65*Math.sqrt(f),1,.35+.65*Math.sqrt(f));m.bat.position.y=-.013*(1-f);m.ring.set(clamp(m.fill/1.16),m.fill>1.16?ORANGE:m.fill>.72?GREEN:WHITE);if(m.fill>1.4)this.release()}
   for(const m of this.m){if(m.ck){const a=m.ck.ph;if(!m.busy)m.ck.t+=dt;m.ck.ring(m.ring);const p=this.world(m,.05);if(R()<dt*(a===0?2:a===3?9:4))steam(p,.12,a===3?.35:.15);if(a!==m.ck.ph&&m.ck.ph===3)snd('nope',.5)}}}
  state(){let s='';for(const m of this.m)if(m.ck){const p=m.ck.ph;if(p===2)return'hot';if(p>0)s='ready';else s=s||'on'}return s}
@@ -221,19 +229,23 @@ class Fryer extends Station{
  items(){return['kim',...(open('sq')?['sq']:[]),...(open('sw')?['shr']:[])]}
  rings(){return this.b.map((b,i)=>({r:b.r,a:'bk',i}))}
  get mx(){return S.up.oil?6:4}
- reset(){for(const b of this.b){b.it.forEach(i=>i.o.removeFromParent());b.it=[];b.c=null;b.down=0;b.busy=0;b.g.position.y=.925;b.r.set(null)}}
+ reset(){for(const b of this.b){b.it.forEach(i=>i.o.removeFromParent());b.it=[];b.c=null;b.down=0;b.busy=0;b.go=0;b.g.position.y=.925;b.r.set(null)}}
+ // baskets that can go down now: game.js hangs a button on each, so a half-full one needs no emptying of the hand
+ ready(){return this.b.map((b,i)=>b.it.length&&!b.c&&!b.down&&!(b.busy&&b.go)?{i,n:b.it.length,mx:this.mx,p:V(b.g.position.x,.862,b.g.position.z-.31)}:null)}
+ async lower(i){const b=this.b[i];if(b.c||b.down||!b.it.length)return;if(b.busy){b.go=1;return}b.go=0;b.busy=b.down=1;const top=V(b.g.position.x,1.0,b.g.position.z);
+  await H.R.reach(b.g.localToWorld(V(0,.05,-.23)),async()=>{await tw(.28,e=>b.g.position.y=.925-.065*e,'i');snd('dropoil',.9);for(let j=0;j<14;j++)drops(V(top.x+rr(-.1,.1),.87,top.z+rr(-.14,.14)),1,[1,.8,.4],.5,.01)},{stay:0});b.c=new Cook(8*fast('oil'),10,8);b.busy=0}
  async tap(a,i){if(a==='pick'){G.pick(i);return}const b=this.b[i],k=G.hold;if(b.busy)return;const top=V(b.g.position.x,1.0,b.g.position.z);
-  if(b.c){if(b.c.ph===0){G.say('바삭해지는 중이에요');return}b.busy=1;const q=Q(b.c);await H.R.reach(b.g.localToWorld(V(0,.04,.30)),async()=>{snd('dropoil',.4);await tw(.32,e=>b.g.position.y=.86+.14*e);drops(top,16,[1,.75,.3],.4,.008);await tw(.22,(e,t)=>b.g.position.y=1.0+Math.sin(t*18)*.012*(1-t))},{stay:0});word(q,top);if(q===2){spark(top,12);snd('perfect',.6)}b.c=null;b.r.set(null);
+  if(b.c){if(b.c.ph===0){G.say('바삭해지는 중이에요');return}b.busy=1;const q=Q(b.c);await H.R.reach(b.g.localToWorld(V(0,.05,-.23)),async()=>{snd('dropoil',.4);await tw(.32,e=>b.g.position.y=.86+.14*e);drops(top,16,[1,.75,.3],.4,.008);await tw(.22,(e,t)=>b.g.position.y=1.0+Math.sin(t*18)*.012*(1-t))},{stay:0});word(q,top);if(q===2){spark(top,12);snd('perfect',.6)}b.c=null;b.r.set(null);
    for(const it of b.it){const p=it.o.getWorldPosition(V());it.o.removeFromParent();if(q)G.add(FR[it.k][3],q,p);else{drops(p,5,[.2,.13,.1]);G.burn()}await wait(.09)}if(!q)snd('trash');b.it=[];b.down=0;await tw(.2,e=>b.g.position.y=1.0-.075*e);b.busy=0;return}
-  if(FR[k]&&b.it.length<this.mx){if(!G.use(k))return;b.busy=1;await H.L.reach(this.bowl,()=>{snd('dip',.6);drops(this.bowl,5,[1,.93,.72],.3)},{d:.14,back:.01,stay:.05});await H.L.reach(top,()=>{const n=b.it.length,o=food(FR[k][0],{s:1.25});tintTo(o,FR[k][1]);o.position.set((n%2?.055:-.055),.02+(n>>1)*.004,-.10+(n>>1)*.085);o.rotation.y=rr(-.3,.3);b.g.add(o);b.it.push({k,o});shadows(o);snd('plop',.5);return tw(.14,e=>o.position.y=.10-.082*e,'i')},{d:.14});b.busy=0;if(b.it.length>=this.mx)G.say('바구니를 눌러 기름에 내려요');return}
+  if(FR[k]&&b.it.length<this.mx){if(!G.use(k))return;b.busy=1;await H.L.reach(this.bowl,()=>{snd('dip',.6);drops(this.bowl,5,[1,.93,.72],.3)},{d:.14,back:.01,stay:.05});await H.L.reach(top,()=>{const n=b.it.length,o=food(FR[k][0],{s:1.25});tintTo(o,FR[k][1]);o.position.set((n%2?.055:-.055),.02+(n>>1)*.004,-.10+(n>>1)*.085);o.rotation.y=rr(-.3,.3);b.g.add(o);b.it.push({k,o});shadows(o);snd('plop',.5);return tw(.14,e=>o.position.y=.10-.082*e,'i')},{d:.14});b.busy=0;if(b.go)this.lower(i);else if(b.it.length>=this.mx)G.say('가득 찼어요. 튀기기를 눌러요');return}
   if(!b.it.length){G.say('튀길 재료를 골라 바구니에 담아요');G.flash('kim');return}
-  if(k&&b.it.length>=this.mx)G.pick(null);b.busy=1;await H.R.reach(b.g.localToWorld(V(0,.04,.30)),async()=>{await tw(.28,e=>b.g.position.y=.925-.065*e,'i');snd('dropoil',.9);for(let j=0;j<14;j++)drops(V(top.x+rr(-.1,.1),.87,top.z+rr(-.14,.14)),1,[1,.8,.4],.5,.01)},{stay:0});b.down=1;b.c=new Cook(8*fast('oil'),10,8);b.busy=0}
+  return this.lower(i)}
  update(dt){this.sq.forEach(x=>x.visible=open('sq'));this.sr?.forEach(x=>x.visible=open('sw'));this.oil.forEach((l,i)=>{const b=this.b[i];l.nm.offset.x+=dt*(b.c?.25:.02);l.nm.offset.y+=dt*(b.c?.18:.015)});for(const b of this.b)if(b.c){if(!b.busy)b.c.t+=dt;b.c.ring(b.r);const c=b.c,f=clamp(c.t/c.need);for(const it of b.it){if(f>.45&&!it.f){it.f=1;const o=food(FR[it.k][2],{s:1.2});o.position.copy(it.o.position);o.rotation.copy(it.o.rotation);b.g.add(o);it.o.removeFromParent();it.o=o}if(it.f)it.o.traverse(m=>{if(m.isMesh)m.material.color.copy(mixc('#fff3d0','#ffffff',f).lerp(new THREE.Color('#3a2214'),c.ph===3?.85:c.ph===2?.3:0))});it.o.position.y=.022+Math.sin(E.t*7+it.o.position.z*40)*.004}
    for(let j=0;j<2;j++)if(R()<dt*22)drops(V(b.g.position.x+rr(-.11,.11),.868,b.g.position.z+rr(-.16,.16)),1,[1,.88,.5],.13,.011);if(R()<dt*4)steam(V(b.g.position.x,.93,b.g.position.z),.16,c.ph===3?.4:.16)}}
  state(){let r='';for(const b of this.b)if(b.c){if(b.c.ph===2)return'hot';if(b.c.ph)r='ready';else r=r||'on'}return r}
  sound(){return this.b.filter(b=>b.c).length*.3}
  steps(){const h=this.hb,n=h?h.it.length>0:this.b.some(b=>b.it.length),d=h?!!h.c:this.b.some(b=>b.c);const k=this.want();return[[k==='sq'?'sqr':k,'튀김옷 입혀 담기',n],['basket','기름에 내리기',d],[FR[k][3],'건져서 탈탈',false]]}
- hint(){const up=b=>b.g.position.clone().add(V(0,.06,.05)),r=this.b.find(b=>b.c&&b.c.ph>0);this.hb=r;if(r)return{at:up(r),t:'건질 때예요!'};const f=this.b.find(b=>!b.c&&b.it.length&&!b.busy);const need=Object.values(FR).reduce((a,x)=>a+Math.max(0,G.wants(x[3])-G.have(x[3])),0);if(f&&(f.it.length>=Math.min(this.mx,Math.max(1,need))))return this.hb=f,{at:up(f),t:G.hold&&f.it.length<this.mx?'더 담거나, 손을 비우고 눌러요':'바구니를 눌러 기름에 내려요',drop:!!G.hold};const e=this.b.find(b=>!b.c);if(!e)return{t:'바삭해지는 중이에요'};this.hb=e;const k=this.want();return FR[G.hold]?{at:up(e),t:'바구니에 담아요'}:{item:k,t:ING[k].n+' 고르기'}}}
+ hint(){const up=b=>b.g.position.clone().add(V(0,.06,.05)),r=this.b.find(b=>b.c&&b.c.ph>0);this.hb=r;if(r)return{at:up(r),t:'건질 때예요!'};const f=this.b.find(b=>!b.c&&b.it.length&&!b.busy);const need=Object.values(FR).reduce((a,x)=>a+Math.max(0,G.wants(x[3])-G.have(x[3])),0);if(f&&(f.it.length>=Math.min(this.mx,Math.max(1,need))))return this.hb=f,{at:up(f),fry:this.b.indexOf(f)+1,t:f.it.length<this.mx?'지금 튀겨도 돼요':'튀기기를 눌러요'};const e=this.b.find(b=>!b.c);if(!e)return{t:'바삭해지는 중이에요'};this.hb=e;const k=this.want();return FR[G.hold]?{at:up(e),t:'바구니에 담아요'}:{item:k,t:ING[k].n+' 고르기'}}}
 // ================= sundae steamer + chopping board =================
 class Sundae extends Station{
  constructor(){super('sd',1,1.32);this.pot=B(1.10,.88,1.05);this.bd=B(1.52,.80,.979);this.lid=clone('lid');shadows(this.lid);this.lid.position.copy(this.pot).add(V(0,.131,0));this.g.add(this.lid);this.r=new Ring(this.g,this.pot.clone().add(V(0,.30,0)),.085);
