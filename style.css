@@ -273,3 +273,6 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 /* upright tablets: the delivery card hangs below the order slips; the combo mark steps aside for it */
 @media(min-width:700px) and (max-width:999px) and (orientation:portrait){#dlc{top:296px}}
 #hud:has(#dlc.on) #combo{opacity:0}
+
+/* the attic: only the slips and the way down */
+#dn{display:none;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5}.upv #dn{display:block}.upv :is(#bot,#steps,#rl,#rr,#mark,#done){display:none!important}
