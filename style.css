@@ -247,3 +247,4 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 .rot{width:46px;height:46px;top:calc(100% - 176px)}#rl{left:8px}#rr{right:8px}
 #crew{position:absolute;left:auto;right:0;bottom:calc(100% + 5px);display:flex;flex-direction:row;gap:4px}.cr{width:52px;height:26px;flex:none;grid-template-columns:20px 22px;padding:0 4px;border-radius:9px}.cr .fc{width:20px;height:20px}.cr span,.cr .it .bg{display:none}.cr u{left:4px;right:4px;bottom:1px;height:3px}
 }
+.two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:2px 0 14px}.two .btn{min-width:0;padding:0 8px;font-size:20px;min-height:54px}@media(max-height:520px){.two{margin:0 0 8px}.two .btn{font-size:17px;min-height:42px}}
