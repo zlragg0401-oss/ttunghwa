@@ -4,17 +4,26 @@ import {THREE,E,B,V,glb,baked,canvasTex,clone,shadows,steam,R,rr,lerp,clamp} fro
 import {S,NPC,lvl,alOn} from './data.js';
 import {Person,CREW} from './people.js';
 import {H} from './hands.js';
-import {W} from './world.js';
+import {W,setCar} from './world.js';
 import {PAL,redo} from './engine.js';
 const M=[null,null],LF=[null,['#ffc4d6','#ffdbe6','#f7a3bf'],['#6fae52','#8cc45f','#4b8a44'],['#f0a830','#e87f2a','#f6c84c']],BG=[['#4a4f86','#1b1d3c'],['#8a5a78','#33203c'],['#2f6a78','#12283c'],['#8a4c34','#32192a']];
+// the alley round the shop melts into the sky some way off: the last step of its shader mixes in the picture behind it. In winter snow lies on whatever looks up
+const FADE={bg:{value:null},res:{value:new THREE.Vector2()},c:{value:V()},snow:{value:0}};
+const fade=m=>{const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,{fb:FADE.bg,fr:FADE.res,fc:FADE.c,fs:FADE.snow});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 fw,fn;').replace('#include <begin_vertex>','#include <begin_vertex>\nfw=(modelMatrix*vec4(position,1.)).xyz;fn=mat3(modelMatrix)*normal;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 fw,fn;uniform sampler2D fb;uniform vec2 fr;uniform vec3 fc;uniform float fs;').replace('#include <map_fragment>','#include <map_fragment>\nif(fs>0.&&fw.y>-.12){vec2 p=fw.xz;float q=sin(p.x*1.7+sin(p.y*1.3)*1.6)*sin(p.y*1.9+sin(p.x*.9)*1.4)+.5*sin(p.x*4.1+sin(p.y*3.3)*1.3)*sin(p.y*4.7+sin(p.x*2.9));float k=fw.y>.25?smoothstep(-.7,.0,q+.5):.8*smoothstep(.12,.5,q);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.97),k*smoothstep(.45,.75,normalize(fn).y));}')
+  .replace('#include <dithering_fragment>','{float d=length((fw.xz-fc.xz)*vec2(1.,fw.z<fc.z?1.:1.25));vec3 b=sRGBTransferOETF(vec4(texture2D(fb,gl_FragCoord.xy/fr).rgb,1.)).rgb;gl_FragColor.rgb=mix(gl_FragColor.rgb,b,smoothstep(fc.y,fc.y*2.1,d));}\n#include <dithering_fragment>')};m.customProgramCacheKey=()=>'fade'};
+const TR=['bug','caddy','bus','micro','rolls','ice','taxi','woody','van','fire','pick'];
 const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 export const Dio={on:0,spin:0,t:0,fly:0,cast:[],
  async load(p){if(M[p])return M[p];const g=await glb(`a/dio${p}.json`),o=new THREE.Group();o.sea=[];o.gr={};g.scene.updateMatrixWorld(true);
-  for(const c of[...g.scene.children]){const q=new THREE.Group(),ms=[];c.traverse(x=>{if(x.isMesh)ms.push(x)});for(const x of ms){const m=x.material.clone();x.material=m;baked(m,null);if(m.name==='d_bulb'||m.name==='d_fairy')m.emissiveIntensity*=.35;x.matrixAutoUpdate=false;x.matrix.copy(x.matrixWorld);q.add(x)}if(c.name.startsWith('sea'))o.sea[+c.name[3]]=q;if(c.name==='leaf')o.leaf=q;if(/^(lv\d|lan|dlv)$/.test(c.name))o.gr[c.name]=q;o.add(q)}
+  for(const c of[...g.scene.children]){const q=new THREE.Group(),ms=[];c.traverse(x=>{if(x.isMesh)ms.push(x)});for(const x of ms){const m=x.material.clone();x.material=m;baked(m,null);if(/^d_(base2?|brass|btx)$/.test(m.name))x.visible=false;if(m.name==='d_bulb'||m.name==='d_fairy')m.emissiveIntensity*=.35;x.matrixAutoUpdate=false;x.matrix.copy(x.matrixWorld);q.add(x)}if(c.name.startsWith('sea'))o.sea[+c.name[3]]=q;if(c.name==='leaf')o.leaf=q;if(/^(lv\d|lan|dlv)$/.test(c.name))o.gr[c.name]=q;if(c.name==='dlv')q.position.copy(B(-2.5,1.15,-.03));o.add(q)}
   o.visible=false;E.scene.add(o);
-  // pools of light on the floor below the stand
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(46,46).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:E.soft,color:p?'#ff9a5a':'#ff8f5a',transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));f.position.copy(B(0,p?3.6:1.4,-.56));o.add(f);
   return M[p]=o},
+ // the neighbours, the road and the trees round it
+ async near_(p){let t=this.tw;if(!t){const g=await glb('a/town.json');t=this.tw=new THREE.Group();g.scene.updateMatrixWorld(true);for(const c of[...g.scene.children]){const q=new THREE.Group(),ms=[];c.traverse(x=>{if(x.isMesh)ms.push(x)});for(const x of ms){const m=x.material=x.material.clone();baked(m,null);fade(m);x.matrixAutoUpdate=false;x.matrix.copy(x.matrixWorld);q.add(x)}if(c.name==='leaf')t.leaf=q;t.add(q)}E.scene.add(t)}
+  t.position.copy(B(0,p?0:-3.4,0));t.visible=true;t.leaf.visible=S.sn>0;if(S.sn)t.leaf.children.forEach((m,i)=>m.material.color.set(LF[S.sn][i%3]));FADE.snow.value=S.sn?0:1;FADE.c.value.copy(B(.2,p?3:0,17));return t},
+ traffic(dt){const C=this.cars||=[{t:.2,d:1},{t:3,d:-1}];for(const c of C){if(S.gfx===2&&c.d<0)continue;if(!c.o){c.o=new THREE.Group();this.tw.add(c.o);c.o.visible=false}if(!c.v){if((c.t-=dt)>0)continue;this.nc=((this.nc??(R()*TR.length|0))+1)%TR.length;setCar(c,TR[this.nc]);c.v=c.d*rr(2.3,3.2);c.o.position.copy(B(-c.d*24,c.d>0?13.7:16.7,-.165));c.o.rotation.y=c.d>0?0:Math.PI;c.o.visible=true}
+  c.o.position.x+=c.v*dt;for(const w of c.wh)w.rotation.z+=w.s*Math.abs(c.v)*dt/c.r;if(Math.abs(c.o.position.x)>25){c.v=0;c.t=rr(2,6);c.o.visible=false}}},
  // roof and near walls of the real shop are left out while it is looked at from outside
  cut(p,yes){const root=p?W.shop:W.stall;if(!root)return;const v=V(),out=p?(x,y,z)=>z>.012&&(z>2.84||(z>2.55&&y<1.2)||(x>2.97&&y>.7&&!(z<1.25&&y<1.66))||(y>6.2&&x>.56)||(x>2.55&&y>.48&&y<.66)):(x,y,z)=>z>2.6||(x>-.35&&(z>1.98&&y>1.2||z>1.88&&y>1.7));
   for(const m of root.children){if(!m.isMesh||m.matrixAutoUpdate||!m.geometry.index)continue;const g=m.geometry;if(!g.full){g.full=g.index;const I=g.index.array,P=g.attributes.position,k=[],jar=m.name&&m.material.name.startsWith('h_jar');for(let i=0;i<I.length;i+=3){v.set(0,0,0);const q=V();for(let j=0;j<3;j++)v.add(q.fromBufferAttribute(P,I[i+j]));v.multiplyScalar(1/3).applyMatrix4(m.matrix);if(jar&&v.y<1.5?!(v.x>2.4&&v.z<-5.4):!out(v.x,-v.z,v.y))k.push(I[i],I[i+1],I[i+2])}g.part=new THREE.BufferAttribute(new I.constructor(k),1)}g.setIndex(yes?g.part:g.full)}
@@ -32,25 +41,29 @@ export const Dio={on:0,spin:0,t:0,fly:0,cast:[],
   const l=lvl();
   this.me=put(CREW,0,-.12,Math.PI,{in:1});this.me.setMood('h');
   if(p){[[1.62,3.15,1],[1.62,3.15,-1],[1.46,5.05,1],[-1.46,5.05,-1]].slice(0,Math.max(2,l)).forEach(([x,y,s],i)=>{const q=put(nd(who[i]),x+s*.56,y,s>0?-Math.PI/2:Math.PI/2,{sit:1,ks:1,eat:1});q.setMood(i%2?'n':'h');const f=clone(['d_tb','d_t1','d_sd','d_em'][i]);f.position.copy(B(x+s*.16,y,.70));f.rotation.y=i;f.scale.setScalar(1.05);E.scene.add(f);q.food=f});
-   // the queue outside of a shop that people wait for, and a part-timer in the hall
-   if(l>2)[[.12,7.62],[-.62,7.72],[-1.42,7.66]].slice(0,l-1).forEach(([x,y],i)=>put(nd(who[4+i]||'다은이'),x,y,.1*i));if(alOn().length)put(CREW,-.25,4.1,.4).setMood('h')}
+   // outside: somebody with a snack on the bench once the shop has one; nobody stands about in front of the door
+   if(l>2){const q=put(nd(who[4]||'다은이'),-2.62,7.50,0,{sit:1,ks:1,eat:1});q.setMood('h');q.o.position.y=.02}if(alOn().length)put(CREW,-.25,4.1,.4).setMood('h')}
   else [[.72,2.05],[-.05,2.02],[1.75,2.1],[2.4,2.55],[-.75,2.6]].slice(0,l+1).forEach(([x,y],i)=>{const q=put(nd(who[i]),x,y,[.12,0,-.15,-.2,.2][i]);q.setMood(i===1?'n':'h')});
+  // passers-by on the pavement, some of them in pairs
+  const y0=p?10.35:6.6;[[-6.4,0,1,.62],[-7.1,.42,1,.62],[7.6,.55,-1,.80],[13.5,.1,-1,.70],[-15,.3,1,.86]].slice(0,E.w<700||S.gfx===2?3:2+Math.min(3,l)).forEach(([x,y,d,v],i)=>{const q=put(nd(who[7-i]||'민준이'),x,y0+y,d*Math.PI/2,{walk:1});q.v=d*v;q.setMood(i%2?'n':'h')});
   const d=q=>{const f=q.food;q.dispose();f?.removeFromParent()};this.clear=()=>{L.forEach(d);this.cast=[]}},
- async show(){const p=S.place?1:0;this.p=p;const o=await this.load(p);for(const q of M)if(q)q.visible=q===o;o.sea.forEach((q,i)=>q.visible=i===S.sn);if(o.leaf){o.leaf.visible=S.sn>0;if(S.sn)o.leaf.children.forEach((m,i)=>m.material.color.set(LF[S.sn][i%3]))}
+ async show(){const p=S.place?1:0;this.p=p;const[o]=await Promise.all([this.load(p),this.near_(p)]);for(const q of M)if(q)q.visible=q===o;o.sea.forEach((q,i)=>q.visible=i===S.sn);if(o.leaf){o.leaf.visible=S.sn>0;if(S.sn)o.leaf.children.forEach((m,i)=>m.material.color.set(LF[S.sn][i%3]))}
   const lv=lvl();for(const k in o.gr)o.gr[k].visible=k==='lan'?!!S.up.lantern:k==='dlv'?!!S.dl:lv>=+k[2];this.clear?.();this.people(p);this.cut(p,1);if(p)this.floor();else if(this.fl)this.fl.visible=false;H.L.show(false);H.R.show(false);H.L.root.visible=H.R.root.visible=false;
-  this.hid=[E.sun.castShadow];const c=BG[S.sn];this.bg?.dispose();this.bg=canvasTex(512,512,(g,w)=>{const q=g.createRadialGradient(w*.5,w*.58,20,w*.5,w*.55,w*.72);q.addColorStop(0,c[0]);q.addColorStop(1,c[1]);g.fillStyle=q;g.fillRect(0,0,w,w)});E.scene.background=this.bg;
+  this.hid=[E.sun.castShadow];const c=BG[S.sn];this.bg?.dispose();this.bg=canvasTex(512,512,(g,w)=>{const q=g.createRadialGradient(w*.5,w*.58,20,w*.5,w*.55,w*.72);q.addColorStop(0,c[0]);q.addColorStop(1,c[1]);g.fillStyle=q;g.fillRect(0,0,w,w)});E.scene.background=this.bg;FADE.bg.value=this.bg;
   W.quiet=1;for(const w of W.walk)w.o.visible=false;W.street.visible=false;if(W.bike)W.bike.o.visible=false;W.snow.visible=false;this.on=1;this.fly=0;this.t=0;this.fit()},
- hide(){if(!this.on)return;this.on=0;E.cam.near=.03;E.cam.updateProjectionMatrix();this.fly=0;const o=M[this.p];o.visible=false;this.clear?.();this.cut(this.p,0);if(this.fl)this.fl.visible=false;E.scene.background=PAL;W.street.visible=true;W.snow.visible=true;W.quiet=0;for(const w of W.walk)w.o.visible=true;E.M.street.uniforms.k.value.setScalar(W.place?.95:1);redo()},
+ hide(){if(!this.on)return;this.on=0;E.cam.near=.03;E.cam.updateProjectionMatrix();this.fly=0;const o=M[this.p];o.visible=false;this.tw.visible=false;this.clear?.();this.cut(this.p,0);if(this.fl)this.fl.visible=false;E.scene.background=PAL;W.street.visible=true;W.snow.visible=true;W.quiet=0;for(const w of W.walk)w.o.visible=true;E.M.street.uniforms.k.value.setScalar(W.place?.95:1);redo()},
  // camera distance at which the whole stand fits between the title and the buttons
- fit(){const p=this.p,w=E.w,h=E.h,a=w/h,low=h<560&&a>1.2,T=this.T=p?[.2,3.5,1.35]:[.1,1.5,1.1];this.fov=a<.8?30:26;const top=low?.03:.135,bot=low?.04:a<.8?.31:.285,f=Math.tan(this.fov*Math.PI/360);
+ // pc: the menu in a column on the right. pad: everything in one bar along the bottom. phone: menu below. low: a phone on its side
+ dev(){const w=E.w,h=E.h,a=w/h;return document.body.dataset.dv=h<560&&a>1.2?'low':a<.8&&w<700?'phone':a>1.3&&w>=1000&&matchMedia('(hover:hover) and (pointer:fine)').matches?'pc':'pad'},
+ fit(){const p=this.p,w=E.w,h=E.h,a=w/h,dv=this.dev(),low=dv==='low',pc=dv==='pc',T=this.T=p?[.2,3.5,1.35]:[.1,1.5,1.1];this.fov=a<.8?30:26;const top=low?.03:pc?.07:dv==='pad'?.125:.15,bot=low?.04:pc?.07:dv==='pad'?(a<1?.22:.17):Math.max(.30,238/h),sx=low?1.14:pc?2-820/w:dv==='phone'?2.06:1.86,f=Math.tan(this.fov*Math.PI/360);
   const az=this.az=p?.47:.44,el=this.el=.50;const P=p?[[-4.7,-2.5,-.6],[5.2,-2.5,-.6],[-4.7,9.9,-.6],[5.2,9.9,-.6],[-4.2,2.5,5.05],[-4.2,7.5,3.2],[4.55,-1.75,5.2],[-4.6,8.75,3.6]]:[[-4.3,-2.7,-.6],[4.5,-2.7,-.6],[-4.3,5.8,-.6],[4.5,5.8,-.6],[-3,0,3.4],[-3,1.7,3.4],[3.85,-2.1,4.7],[-4.1,4.55,3.5]];
   // right, up and forward of the camera in modelling space
   const F=[-Math.sin(az)*Math.cos(el),-Math.cos(az)*Math.cos(el),-Math.sin(el)],Rg=[-Math.cos(az),Math.sin(az),0],U=[-Math.sin(az)*Math.sin(el),-Math.cos(az)*Math.sin(el),Math.cos(el)],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-  let lo=5,hi=90,q;for(let i=0;i<26;i++){const d=(lo+hi)/2;let x0=9,x1=-9,y0=9,y1=-9;for(const u of P){const v=[u[0]-T[0],u[1]-T[1],u[2]-T[2]],z=d+dot(v,F),x=dot(v,Rg)/z/f/a,y=dot(v,U)/z/f;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}q=[(x0+x1)/2,(y0+y1)/2];if(x1-x0>(low?1.14:a<.8?1.94:1.86)||y1-y0>2*(1-top-bot))lo=d;else hi=d}
-  this.d=hi;this.off=[q[0]*w/2+(low?w*.20:0),-q[1]*h/2+(bot-top)*h/2*1]},
+  let lo=5,hi=90,q;for(let i=0;i<26;i++){const d=(lo+hi)/2;let x0=9,x1=-9,y0=9,y1=-9;for(const u of P){const v=[u[0]-T[0],u[1]-T[1],u[2]-T[2]],z=d+dot(v,F),x=dot(v,Rg)/z/f/a,y=dot(v,U)/z/f;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}q=[(x0+x1)/2,(y0+y1)/2];if(x1-x0>sx||y1-y0>2*(1-top-bot))lo=d;else hi=d}
+  this.d=hi;this.off=[q[0]*w/2+(low?w*.20:pc?200:0),-q[1]*h/2+(bot-top)*h/2*1]},
  go(){this.fly=1e-4;return new Promise(ok=>this.done=ok)},
  // one frame; view() is where the cook will look
- step(dt,view){const p=this.p,T=this.T;this.t+=dt;E.wall+=dt;for(const q of this.cast)q.update(dt);
+ step(dt,view){const p=this.p,T=this.T;this.t+=dt;E.wall+=dt;for(const q of this.cast){if(q.v){const o=q.o.position;o.x+=q.v*dt;if(Math.abs(o.x)>17)o.x=-Math.sign(q.v)*17}q.update(dt)}if(!this.fly||!this.inn)this.traffic(dt);
   if(R()<dt*5)steam(p?B(rr(-.2,.4)+1.1,.9,1.25):B(1.1,.9,1.25),.22,.22);if(R()<dt*4)steam(B(-1.38,.86,1.05),.22,.2);if(R()<dt*3)steam(B(-1.36,-.88,1.0),.22,.2);
   const c=E.cam;let az=this.az+Math.sin(this.t*.35)*.10+this.spin,el=this.el,d=this.d,tx=T[0],ty=T[1],tz=T[2],fov=this.fov,ox=this.off[0],oy=this.off[1];
   if(!this.fly){}else{const u=this.fly=Math.min(1,this.fly+dt/(this.fast?1.1:4.0)),a=ss(0,.72,u),b=ss(.06,.70,u);
@@ -64,9 +77,9 @@ export const Dio={on:0,spin:0,t:0,fly:0,cast:[],
   c.near=Math.max(.03,(d-11)*.7);c.setViewOffset(E.w,E.h,ox,oy,E.w,E.h);c.updateProjectionMatrix();c.updateMatrixWorld();
   if(this.fly>=1){this.inn=0;this.shot?.dispose();this.shot=null;const f=this.done;this.fast=0;this.hide();f()}},
  // the model and the empty shop with its street, seen from the same place
- real(b){const p=this.p;this.cut(p,b&&this.low?0:1);M[p].visible=!b;if(p&&this.fl)this.fl.visible=!b;E.scene.background=b?PAL:this.bg;W.street.visible=W.snow.visible=b;for(const w of W.walk)w.o.visible=b;for(const q of this.cast){if(b)q.was=q.o.visible;q.o.visible=b?false:q.was;if(q.food)q.food.visible=!b}},
+ real(b){const p=this.p;this.cut(p,b&&this.low?0:1);M[p].visible=this.tw.visible=!b;if(p&&this.fl)this.fl.visible=!b;E.scene.background=b?PAL:this.bg;W.street.visible=W.snow.visible=b;for(const w of W.walk)w.o.visible=b;for(const q of this.cast){if(b)q.was=q.o.visible;q.o.visible=b?false:q.was;if(q.food)q.food.visible=!b}},
  // on the way down the stand melts into the real street: both are drawn from the moving camera and mixed
- draw(){const r=E.ren;if(!this.inn||!this.on){r.render(E.scene,E.cam);return}
+ draw(){const r=E.ren;r.getDrawingBufferSize(FADE.res.value);if(!this.inn||!this.on){r.render(E.scene,E.cam);return}
   const w=ss(this.u0,Math.min(.97,this.u0+.33),this.fly),z=r.getDrawingBufferSize(new THREE.Vector2());this.real(true);r.render(E.scene,E.cam);if(w<1){
    if(!this.shot||this.shot.image.width!==z.x||this.shot.image.height!==z.y){this.shot?.dispose();this.shot=new THREE.FramebufferTexture(z.x,z.y)}
    r.copyFramebufferToTexture(this.shot);this.real(false);r.render(E.scene,E.cam);

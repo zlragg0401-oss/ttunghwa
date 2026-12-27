@@ -248,3 +248,21 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 #crew{position:absolute;left:auto;right:0;bottom:calc(100% + 5px);display:flex;flex-direction:row;gap:4px}.cr{width:52px;height:26px;flex:none;grid-template-columns:20px 22px;padding:0 4px;border-radius:9px}.cr .fc{width:20px;height:20px}.cr span,.cr .it .bg{display:none}.cr u{left:4px;right:4px;bottom:1px;height:3px}
 }
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:2px 0 14px}.two .btn{min-width:0;padding:0 8px;font-size:20px;min-height:54px}@media(max-height:520px){.two{margin:0 0 8px}.two .btn{font-size:17px;min-height:42px}}
+.tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:14px}.tool{min-width:0;min-height:48px;padding:0 14px;border-radius:14px;background:#fff3e2;color:#5a2f14;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;white-space:nowrap}.tool svg{width:22px;height:22px;fill:none;stroke:#e8650f;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.tool:active{transform:scale(.97)}
+.ti .tools{width:max-content;margin:6px auto 0}.ti .tool{min-width:116px;color:#fff;background:rgba(40,20,28,.46);text-shadow:0 1px 4px rgba(30,10,10,.5)}.ti .tool svg{stroke:#ffc36b}
+.sl_{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-top:2px solid #fbeeda;font-size:17px;font-weight:700;color:#5a2f14}.sl_:first-child{border-top:0}.sl_>span{white-space:nowrap}
+.sw{flex:none;width:62px;height:36px;border-radius:18px;background:#e3d6c8;position:relative}.sw i{position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(90,47,20,.3);transition:transform .15s}.sw.on{background:#ff8420}.sw.on i{transform:translateX(26px)}
+.seg{display:flex;gap:3px;padding:3px;border-radius:13px;background:#fbeeda;min-width:0}.seg button{min-height:38px;padding:0 11px;border-radius:10px;font-size:14px;font-weight:700;color:#8a6344;white-space:nowrap}.seg .on{background:#ff8420;color:#fff}
+@media(min-width:900px) and (min-height:640px){.ti .tool{font-size:20px;min-height:58px;min-width:150px}.ti .tool svg{width:26px;height:26px}}
+@media(max-width:380px){.seg button{padding:0 8px;font-size:13px}}
+@media(max-height:520px){.tools{margin-top:8px}.tool{min-height:40px;font-size:15px}.sl_{min-height:48px}}
+
+/* the load screen, one layout for each kind of screen (Dio.dev) */
+#ov.tt.dio{background:linear-gradient(180deg,rgba(24,12,30,.62),rgba(24,12,30,0) 24%,rgba(24,12,30,0) 52%,rgba(24,12,30,.90))}
+.who b,.who span{text-shadow:0 2px 8px rgba(20,8,16,.75)}
+[data-dv=phone] .ti.di h1{font-size:62px}
+[data-dv=pad] #ov.tt.dio{background:linear-gradient(180deg,rgba(24,12,30,.55),rgba(24,12,30,0) 22%,rgba(24,12,30,0) 66%,rgba(24,12,30,.92))}
+@media(min-width:900px){[data-dv=pad] .ti.di{grid-template:auto 1fr auto/1fr auto 1fr;width:100%;padding:3vh 34px 30px;gap:0 26px;align-items:center}[data-dv=pad] .ti.di h1{grid-column:1/-1;justify-self:center}[data-dv=pad] .ti.di .mid_{grid-column:1/-1}[data-dv=pad] .ti.di .who{justify-self:start}[data-dv=pad] .ti.di .who>div{justify-items:start;min-width:0}[data-dv=pad] .ti.di .tools{justify-self:end;margin:0}[data-dv=pad] .ti.di .tool{min-width:124px}}
+[data-dv=pc] #ov.tt.dio{background:linear-gradient(270deg,rgba(24,12,30,.90),rgba(24,12,30,.66) 24%,rgba(24,12,30,0) 46%)}
+[data-dv=pc] .ti.di{width:400px;margin:0 24px 0 auto;height:100%;grid-template-rows:auto auto auto auto;align-content:center;gap:22px;padding:0}[data-dv=pc] .ti.di .mid_{display:none}[data-dv=pc] .ti.di h1{font-size:88px}[data-dv=pc] .ti.di .row .btn{width:320px;padding:0}[data-dv=pc] .ti.di .tools{width:320px;margin:0}[data-dv=pc] .ti.di .tool{min-width:0}
+[data-dv=low] #ov.tt.dio{background:linear-gradient(270deg,rgba(24,12,30,.88),rgba(24,12,30,.60) 34%,rgba(24,12,30,0) 56%)}
