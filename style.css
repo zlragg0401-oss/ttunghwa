@@ -137,7 +137,7 @@ button:active{filter:brightness(.95)}#turn:active,.btn:active,.sq:active,.rot:ac
 #tks .tk.dl .nm em{background:#fff;color:#14786e}.tk.dl.can::before{content:'담기'}.tk.dl.ph1::before{content:'올리기'}.tk.dl.late:not(.can) .nm em{color:#c8341b}.tk.dl.ph2{background:#e3f7f2}.it.bg_{align-items:center;min-height:63px;gap:6px!important}.it.bg_ b{font-size:14px;line-height:1.25;color:var(--ink);text-align:left}.tk.nar .it.bg_ b{font-size:12px}.tk.nar .it.bg_ img{width:26px;height:26px}
 
 /* a guest talking while they wait or eat; taps go through to the kitchen */
-#tale{position:fixed;left:0;top:0;width:max-content;max-width:min(360px,calc(100vw - 24px));background:#fffaf0;border-radius:18px;padding:15px 18px 13px;font-size:18px;font-weight:700;line-height:1.42;box-shadow:0 4px 0 #eccfa9,0 10px 22px rgba(60,20,0,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:4;word-break:keep-all}#tale.on{opacity:1}
+#tale{position:fixed;left:0;top:0;width:max-content;max-width:min(360px,calc(100vw - 24px));background:#fffaf0;border-radius:18px;padding:15px 18px 13px;font-size:18px;font-weight:700;line-height:1.42;box-shadow:0 4px 0 #eccfa9,0 10px 22px rgba(60,20,0,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:4;word-break:keep-all}#tale.on{opacity:1}#tale.wt{opacity:0}/* waits behind the delivery card */
 #tale em{position:absolute;left:14px;top:-15px;font-style:normal;font-size:14.5px;line-height:27px;padding:0 12px;border-radius:10px;color:#fff;background:linear-gradient(#ffb35c,#ff8420)}#tale.st em{background:linear-gradient(#ff8a72,#ea4a35)}
 .told{background:#fff3e2;border-radius:14px;padding:12px 15px;margin-top:8px;font-size:16.5px;line-height:1.45;word-break:keep-all}.told b{display:block;font-size:14.5px;color:#d5491f}
 .cd.kp{grid-template-columns:104px 1fr}.cd.kp>img{width:104px;height:92px;object-fit:contain;padding:4px}
@@ -224,7 +224,7 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 #turn{height:50px;width:64px;min-width:0;max-width:none;font-size:12px;gap:0;padding:0}#turn svg{width:20px;height:20px}
 #map{display:flex;justify-content:space-around;align-items:center;height:50px;padding:4px;gap:2px;min-width:0}#map button{flex:1 1 40px;max-width:48px;height:42px}#map img{width:31px;height:31px}
 #steps{bottom:134px;padding:3px 13px 4px 4px;gap:7px;border-radius:12px;max-width:calc(100vw - 16px)}#steps img{width:27px;height:27px;padding:2px}#steps .tx{gap:1px}#hint{font-size:14.5px;white-space:nowrap}#steps .ds span{display:none}#steps .ds i{height:4px}
-#say{bottom:176px;font-size:14.5px;padding:8px 15px}#dlc{top:172px}#dlc.on~#tale{opacity:0}#dlc .r .btn{min-height:44px}#combo{top:178px;left:8px;height:30px;line-height:30px;font-size:14.5px;padding:0 11px}
+#say{bottom:176px;font-size:14.5px;padding:8px 15px}#dlc{top:172px}#dlc .r .btn{min-height:44px}#combo{top:178px;left:8px;height:30px;line-height:30px;font-size:14.5px;padding:0 11px}
 .rot{width:46px;height:46px;top:calc(100% - 262px)}#rl{left:8px}#rr{right:8px}
 #crew{position:absolute;left:0;right:auto;bottom:calc(100% + 5px);display:flex;flex-direction:column;gap:4px}.cr{width:52px;height:26px;flex:none;grid-template-columns:20px 22px;padding:0 4px;border-radius:9px}.cr .fc{width:20px;height:20px}.cr span,.cr .it .bg{display:none}.cr u{left:4px;right:4px;bottom:1px;height:3px}.cw #steps{max-width:calc(100vw - 130px)}
 }
@@ -243,7 +243,7 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 #turn{height:58px;width:64px;min-width:0;font-size:12px;gap:0;padding:0;border-radius:15px}#turn svg{width:20px;height:20px}
 #map{order:1;grid-template-columns:repeat(3,38px);padding:3px 4px;gap:0 2px;border-radius:15px}#map button{height:31px;border-radius:10px}#map img{width:28px;height:28px}
 #steps{left:8px;transform:none;bottom:72px;padding:3px 12px 4px 4px;gap:6px;border-radius:12px}#steps img{width:27px;height:27px;padding:2px}#steps .tx{gap:1px}#hint{font-size:14px;white-space:nowrap}#steps .ds span{display:none}#steps .ds i{height:4px}
-#say{bottom:74px;font-size:14px;padding:7px 14px}#dlc{top:45px;left:8px}#dlc.on~#tale{opacity:0}#combo{left:auto;right:8px;top:74px;height:28px;line-height:28px;font-size:14px;padding:0 10px}
+#say{bottom:74px;font-size:14px;padding:7px 14px}#dlc{top:45px;left:8px}#combo{left:auto;right:8px;top:74px;height:28px;line-height:28px;font-size:14px;padding:0 10px}
 .rot{width:46px;height:46px;top:calc(100% - 176px)}#rl{left:8px}#rr{right:8px}
 #crew{position:absolute;left:auto;right:0;bottom:calc(100% + 5px);display:flex;flex-direction:row;gap:4px}.cr{width:52px;height:26px;flex:none;grid-template-columns:20px 22px;padding:0 4px;border-radius:9px}.cr .fc{width:20px;height:20px}.cr span,.cr .it .bg{display:none}.cr u{left:4px;right:4px;bottom:1px;height:3px}
 }
@@ -251,7 +251,7 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 .tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:14px}.tool{min-width:0;min-height:48px;padding:0 14px;border-radius:14px;background:#fff3e2;color:#5a2f14;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;white-space:nowrap}.tool svg{width:22px;height:22px;fill:none;stroke:#e8650f;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.tool:active{transform:scale(.97)}
 .ti .tools{width:max-content;margin:6px auto 0}.ti .tool{min-width:116px;color:#fff;background:rgba(40,20,28,.46);text-shadow:0 1px 4px rgba(30,10,10,.5)}.ti .tool svg{stroke:#ffc36b}
 .sl_{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-top:2px solid #fbeeda;font-size:17px;font-weight:700;color:#5a2f14}.sl_:first-child{border-top:0}.sl_>span{white-space:nowrap}
-.sw{flex:none;width:62px;height:36px;border-radius:18px;background:#e3d6c8;position:relative}.sw i{position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(90,47,20,.3);transition:transform .15s}.sw.on{background:#ff8420}.sw.on i{transform:translateX(26px)}
+.tgl{flex:none;width:62px;height:36px;border-radius:18px;background:#e3d6c8;position:relative}.tgl i{position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(90,47,20,.3);transition:transform .15s}.tgl.on{background:#ff8420}.tgl.on i{transform:translateX(26px)}
 .seg{display:flex;gap:3px;padding:3px;border-radius:13px;background:#fbeeda;min-width:0}.seg button{min-height:38px;padding:0 11px;border-radius:10px;font-size:14px;font-weight:700;color:#8a6344;white-space:nowrap}.seg .on{background:#ff8420;color:#fff}
 @media(min-width:900px) and (min-height:640px){.ti .tool{font-size:20px;min-height:58px;min-width:150px}.ti .tool svg{width:26px;height:26px}}
 @media(max-width:380px){.seg button{padding:0 8px;font-size:13px}}
@@ -266,3 +266,10 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 [data-dv=pc] #ov.tt.dio{background:linear-gradient(270deg,rgba(24,12,30,.90),rgba(24,12,30,.66) 24%,rgba(24,12,30,0) 46%)}
 [data-dv=pc] .ti.di{width:400px;margin:0 24px 0 auto;height:100%;grid-template-rows:auto auto auto auto;align-content:center;gap:22px;padding:0}[data-dv=pc] .ti.di .mid_{display:none}[data-dv=pc] .ti.di h1{font-size:88px}[data-dv=pc] .ti.di .row .btn{width:320px;padding:0}[data-dv=pc] .ti.di .tools{width:320px;margin:0}[data-dv=pc] .ti.di .tool{min-width:0}
 [data-dv=low] #ov.tt.dio{background:linear-gradient(270deg,rgba(24,12,30,.88),rgba(24,12,30,.60) 34%,rgba(24,12,30,0) 56%)}
+/* a full shop: narrow slips keep only the name */
+.tk.nar:not(.dl) .nm em{display:none}.tk.nar .nm{overflow:hidden}.tk.tny:not(.can) .nm{justify-content:center;padding-left:1px;padding-right:1px;font-size:11px;letter-spacing:-.8px}.tk.tny .it.bg_ img{display:none}.tk.tny .it.bg_ b{font-size:11px;letter-spacing:-.5px;text-align:center;width:100%}
+/* upright phones: the turn button steps below a delivery card */
+@media(max-width:699px) and (min-height:701px){#dlc.on~#rl{top:488px}}
+/* upright tablets: the delivery card hangs below the order slips; the combo mark steps aside for it */
+@media(min-width:700px) and (max-width:999px) and (orientation:portrait){#dlc{top:296px}}
+#hud:has(#dlc.on) #combo{opacity:0}
