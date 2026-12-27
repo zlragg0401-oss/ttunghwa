@@ -48,7 +48,7 @@ export async function loadWorld(on){
   if(k==='h_lan'||k==='h_sign'||k==='h_hanji'||k==='k_lampp'||k==='k_bulb')(to.em||=[]).push([m,m.emissiveIntensity]);
   (to.mt||={})[k]||=[];to.mt[k].push(m);
   o.frustumCulled=false;to.add(o);o.matrixAutoUpdate=false;o.matrix.copy(o.matrixWorld)}};
- W.shell(s.scene,lm,W.stall);
+ W.shell(s.scene,lm,W.stall);kick(W.stall);
  // ---- street: the traced picture is projected from the cook's eye on to simple geometry
  const cam=B(0,-.12,1.66),mat=E.M.street=new THREE.ShaderMaterial({uniforms:{m:{value:sky},c:{value:cam},k:{value:new THREE.Color(1,1,1)}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:'uniform sampler2D m;uniform vec3 c,k;varying vec3 w;void main(){vec3 d=normalize(w-c);float lo=atan(d.x,-d.z),la=asin(d.y);vec2 u=vec2(lo/2.51327+.5,(la+.59341)/1.25664);u=clamp(u,.002,.998);gl_FragColor=vec4(texture2D(m,u).rgb*k,1.);\n#include <colorspace_fragment>\n}',toneMapped:false});
@@ -98,7 +98,11 @@ export function style(){if(!W.shop)return;const m=W.shop.mt,set=(k,c)=>(m[k]||[]
  for(const x of m.h_wall){x.color.set(wall.c);const had=!!x.map;x.map=y.w?W['pp'+y.w]||=canvasTex(256,256,g=>{g.fillStyle='#fff';g.fillRect(0,0,256,256);const o=document.createElement('canvas');o.width=o.height=256;const q=o.getContext('2d');q.strokeStyle=q.fillStyle=['','rgba(255,255,255,1)','rgba(70,110,60,1)','rgba(214,84,84,1)'][y.w];PAPER[y.w](q);g.globalAlpha=y.w===1?1:.30;if(y.w===1){g.fillStyle='#e2e8ef';g.fillRect(0,0,256,256)}g.drawImage(o,0,0)},1.7):null;if(had!==!!x.map)x.needsUpdate=true}
  set('w_top',STY.t.l[y.t].c);set('w_leg',['#7a4527','#c08d58','#2a1f22'][y.t]);for(const x of m.w_top){x.roughness=y.t===2?.16:.42;x.envMapIntensity=y.t===2?1.3:.75}set('h_cush',STY.c.l[y.c].c)}
 let loading=null;
-export function loadShop(){return loading||=(async()=>{const[s,d,lm]=await Promise.all([glb('a/shop.json'),glb('a/shopd.json'),tex('a/lm2.webp',false)]);parts(d);lm.flipY=false;lm.channel=1;lm.needsUpdate=true;s.scene.updateMatrixWorld(true);const g=W.shop=new THREE.Group();g.visible=false;E.scene.add(g);W.shell(s.scene,lm,g);
+// the kitchen's side walls below the height of the worktop: seen for a moment while turning round
+function kick(to){const t=canvasTex(560,176,(q,w,h)=>{const l=q.createLinearGradient(0,0,0,h);l.addColorStop(0,'#cdbfa8');l.addColorStop(.55,'#ab9b86');l.addColorStop(1,'#7f6f5e');q.fillStyle=l;q.fillRect(0,0,w,h);q.strokeStyle='rgba(90,70,50,.22)';q.lineWidth=1.5;
+  for(let j=0,y=14;y<h-22;y+=26,j++){q.beginPath();q.moveTo(0,y);q.lineTo(w,y);q.stroke();for(let x=j%2*28;x<w;x+=56){q.beginPath();q.moveTo(x,y);q.lineTo(x,Math.min(y+26,h-20));q.stroke()}}q.fillStyle='#46291b';q.fillRect(0,h-20,w,20)}),m=new THREE.MeshBasicMaterial({map:t});
+ for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.88),m);p.position.set(s*2.686,.39,.65);p.rotation.y=-s*Math.PI/2;to.add(p)}}
+export function loadShop(){return loading||=(async()=>{const[s,d,lm]=await Promise.all([glb('a/shop.json'),glb('a/shopd.json'),tex('a/lm2.webp',false)]);parts(d);lm.flipY=false;lm.channel=1;lm.needsUpdate=true;s.scene.updateMatrixWorld(true);const g=W.shop=new THREE.Group();g.visible=false;E.scene.add(g);W.shell(s.scene,lm,g);kick(g);
   // cloth in the doorway
   W.cloth=[...'뚕화분식'].map((c,i)=>{const t=canvasTex(162,276,(q,w,h)=>{q.fillStyle='#ad4430';q.fillRect(0,0,w,h);const l=q.createLinearGradient(0,0,w,0);l.addColorStop(0,'rgba(60,10,0,.30)');l.addColorStop(.2,'rgba(255,200,160,.10)');l.addColorStop(.8,'rgba(60,10,0,0)');l.addColorStop(1,'rgba(60,10,0,.30)');q.fillStyle=l;q.fillRect(0,0,w,h);q.fillStyle='#fff3da';q.font='700 104px Ui';q.textAlign='center';q.textBaseline='middle';q.fillText(c,w/2,h*.46)}),p=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(.264,.45),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,color:'#d8c8b8'}));m.position.y=-.225;p.add(m);p.position.copy(B(-.405+i*.27,6.30,2.36));g.add(p);p.v=0;return p});
   const rod=W.rod=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,1.2,8),new THREE.MeshStandardMaterial({color:'#4a2a1c',roughness:.6}));rod.rotation.z=Math.PI/2;rod.position.copy(B(0,6.30,2.365));g.add(rod);

@@ -18,8 +18,8 @@ class Hand{
   this.root.visible=this.shown>.02}
  // go to a world point, run fn there, come back
  async reach(p,fn,{d=.16,stay=.06,back=.2,rz=0,rx=0,ry=0,arcY=0}={}){this.busy++;const id=this.id=(this.id||0)+1;this.goal.copy(p);const w0=this.w,a=[this.rx,this.ry,this.rz];
-  await tw(d,e=>{if(this.id!==id)return;this.w=w0+(1-w0)*e;this.rx=a[0]+(rx-a[0])*e;this.ry=a[1]+(ry-a[1])*e;this.rz=a[2]+(rz-a[2])*e});if(fn)await fn(this);if(stay)await tw(stay,()=>{});
-  this.busy--;if(this.id!==id)return;this.home(back)}
+  await tw(d,e=>{if(this.id!==id)return;this.w=w0+(1-w0)*e;this.rx=a[0]+(rx-a[0])*e;this.ry=a[1]+(ry-a[1])*e;this.rz=a[2]+(rz-a[2])*e});try{if(fn)await fn(this);if(stay)await tw(stay,()=>{})}finally{this.busy--}
+  if(this.id!==id)return;this.home(back)}
  home(d=.22){const id=this.id=(this.id||0)+1,w=this.w,a=[this.rx,this.ry,this.rz];return tw(d,e=>{if(this.id!==id)return;this.w=w*(1-e);this.rx=a[0]*(1-e);this.ry=a[1]*(1-e);this.rz=a[2]*(1-e)})}
  follow(p,rz=0){this.id=(this.id||0)+1;if(this.w<1){this.w=Math.min(1,this.w+.18);this.goal.copy(p)}else this.goal.lerp(p,.5);this.rz+=(rz-this.rz)*.25}
  show(b){const a=this.shown,z=b?1:0;if(this.want===z)return;this.want=z;tw(.22,e=>{if(this.want===z)this.shown=a+(z-a)*e})}
