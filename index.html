@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>뚕화분식</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2b3a70">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뚕화분식">
+<meta property="og:title" content="뚕화분식">
+<meta property="og:description" content="눈 오는 골목, 따끈한 분식집을 열어요">
+<meta property="og:image" content="icon-512.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preload" href="a/pop.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+ <div id="tl"><div class="chip day"><i id="clk"></i><b id="dayn"></b></div><div class="chip ev" id="evc" hidden></div></div>
+ <div id="tr"><div class="row"><div class="chip money"><img src="a/ic/coin.webp" alt=""><b id="mon"></b></div><button class="sq" id="bp" aria-label="잠깐 멈추기"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg></button></div>
+  <div class="goal"><div class="gb"><u id="gbar"></u></div><i class="s" id="s0"></i><i class="s" id="s1"></i><i class="s" id="s2"></i></div><div class="lv"><button id="fi">마감하기</button><div id="lives"></div></div><div id="done"></div></div>
+ <div id="tks"></div>
+ <div id="combo" hidden></div>
+ <div id="dlc"></div>
+ <div id="tale"></div>
+ <div id="hour"></div>
+ <div id="big"></div>
+ <div id="steps"></div>
+ <div id="mark" hidden></div>
+ <div id="bot"><div id="crew"></div><button id="turn"><svg viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H8M8 5 4 9l4 4"/></svg><span>뒤돌기</span></button><div id="bar"></div><div id="map"></div></div>
+ <button class="rot" id="rl" aria-label="틀 왼쪽으로 돌리기"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 3-5.7M8 2v5h5"/></svg></button><button class="rot" id="rr" aria-label="틀 오른쪽으로 돌리기"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-3-5.7M16 2v5h-5"/></svg></button>
+</div>
+<div id="fx"></div><div id="say"></div>
+<div id="dlg"></div>
+<div id="ov"></div>
+<div id="fade"></div>
+<div id="load"><div class="lg">뚕화분식</div><div class="lb"><u id="lbar"></u></div><p id="lmsg">가게 문 여는 중</p></div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
