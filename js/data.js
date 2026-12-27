@@ -1,7 +1,7 @@
 // ---- the year: 0 winter 1 spring 2 summer 3 autumn. sn now, sd days into it, sc how many times it has changed, sday the day it last did
 export const SEAN=['겨울','봄','여름','가을'],SLEN=8;
-const BSN=['초코붕어빵','딸기크림붕어빵','옥수수붕어빵','고구마붕어빵'],FILN=['초코','딸기크림','옥수수','고구마'];
-export const FILC=['#5b3220','#ff7fa3','#ffd23c','#e58a2a'];
+const BSN=['초코붕어빵','딸기크림붕어빵','녹차붕어빵','고구마붕어빵'],FILN=['초코','딸기크림','녹차','고구마'];
+export const FILC=['#5b3220','#ff7fa3','#7db53c','#e58a2a'];
 // menu, ingredients, shop, regulars, save file and all money rules
 export const PROD={
  bp:{n:'팥붕어빵',p:1000,d:1,st:'bp'},em:{n:'어묵',p:1000,d:1,st:'em'},tb:{n:'떡볶이',p:4000,d:2,st:'tb'},t1:{n:'계란토스트',p:3000,d:3,st:'ts'},
