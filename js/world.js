@@ -11,6 +11,19 @@ function parts(g){const flat=o=>{const s=o.geometry,m=o.matrixWorld,q=new THREE.
  g.scene.updateMatrixWorld(true);for(const c of[...g.scene.children]){const G=new THREE.Group();G.name=c.name;const ms=[];c.traverse(o=>{if(o.isMesh)ms.push(o)});for(const o of ms){flat(o);const m=new THREE.Mesh(o.geometry,o.material);G.add(m);const q=o.material;if(!E.M[q.name]){E.M[q.name]=q}m.material=E.M[q.name]}E.P[c.name]=G}}
 // the stylesheet loads these; if the frame refuses that, read the files ourselves
 const fonts=()=>Promise.all([['Ui','400','seed-b'],['Ui','700','pop']].map(([n,w,f])=>document.fonts.load(`${w} 20px ${n}`,'뚕화').then(l=>{if(!l.length)throw 0}).catch(async()=>{const x=new FontFace(n,await(await fetch(`a/${f}.woff2`)).arrayBuffer(),{weight:w});document.fonts.add(await x.load())}).catch(()=>0)));
+// the steel tubs for fillings and toppings. The baked ones had light stored only at their corners, so their edges sparkled black and white
+// whenever the view swayed: they are cut out of the baked model and stand here as plain lit boxes, no two of whose faces share a place
+const TUBS=[[.17,.17,.075,.974,[[-.66,.84],[-.66,1.04]]],[.165,.20,.05,1.005,[-1.70,-1.50,-1.30,-1.10,-.90,-.62,-.42,-.22,.62,.82,1.22,1.42,1.62].map(x=>[x,-1.41])]];
+export function tub(w,d,h,n=1){const T=.006,box=l=>{const P=[],N=[],I=[];for(const[x,y,z,a,b,c]of l){const g=new THREE.BoxGeometry(a,c,b),p=g.attributes.position,q=g.attributes.normal,k=P.length/3;for(let i=0;i<p.count;i++){P.push(p.getX(i)+x,p.getY(i)+z,p.getZ(i)-y);N.push(q.getX(i),q.getY(i),q.getZ(i))}for(const i of g.index.array)I.push(i+k)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);return g};
+ const M=tub.m||=[new THREE.MeshStandardMaterial({color:'#4b423e',metalness:.6,roughness:.42}),new THREE.MeshStandardMaterial({color:'#d9d2cc',metalness:.5,roughness:.35})],r=.011,H_=h-.004,G=new THREE.Group();
+ const wall=[[0,0,.007,w-2*T,d-2*T,.008]],rim=[];for(const s of[-1,1]){wall.push([0,s*(d-T)/2,H_/2,w,T,H_],[s*(w-T)/2,0,H_/2,T,d-2*T,H_]);rim.push([0,s*(d/2+.002),h,w+.004+r,r,.007],[s*(w/2+.002),0,h,r,d+.004-r,.007])}
+ for(const[i,l]of[wall,rim].entries()){const m=new THREE.InstancedMesh(box(l),M[i],n);m.frustumCulled=false;G.add(m)}return G}
+function tubs(big,to){const v=V(),had=TUBS.map(t=>t[4].map(()=>0));
+ for(const o of big){if(!/^k_steel(in)?$/.test(o.material.name))continue;const p=o.geometry.attributes.position,ix=o.geometry.index,keep=[],at=[];
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);let k=-1;TUBS.forEach(([w,d,h,z,l],a)=>l.forEach(([x,y],b)=>{if(Math.abs(v.x-x)<w/2+.016&&Math.abs(-v.z-y)<d/2+.016&&v.y>z-.0012&&v.y<z+h+.008)k=a*100+b}));at.push(k)}
+  for(let i=0;i<ix.count;i+=3){const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2),k=at[a];if(k>=0&&at[b]===k&&at[c]===k)had[k/100|0][k%100]=1;else keep.push(a,b,c)}
+  if(keep.length<ix.count)o.geometry.setIndex(keep)}
+ const m4=new THREE.Matrix4();TUBS.forEach(([w,d,h,z,l],a)=>{const on=l.filter((_,b)=>had[a][b]);if(!on.length)return;const g=tub(w,d,h,on.length);on.forEach(([x,y],i)=>g.children.forEach(c=>c.setMatrixAt(i,m4.setPosition(x,z,-y))));to.add(g)})}
 const STREET=['a/street.webp','a/street1.webp','a/street2.webp','a/street3.webp'];
 export async function loadWorld(on){
  let n=0;const st=p=>p.then(x=>{on(++n/8);return x});
@@ -24,7 +37,7 @@ export async function loadWorld(on){
  const tileN=canvasTex(512,512,(g,w)=>{g.fillStyle='rgb(128,128,255)';g.fillRect(0,0,w,w);for(let r=0;r<2;r++)for(let c=-1;c<2;c++){const x=c*w+(r?w/2:0),y=r*w/2;g.lineWidth=7;const L=(a,b,c1,d,k)=>{g.strokeStyle=k;g.beginPath();g.moveTo(a,b);g.lineTo(c1,d);g.stroke()};L(x+7,y+8,x+7,y+w/2-8,'rgb(70,128,225)');L(x+w-7,y+8,x+w-7,y+w/2-8,'rgb(186,128,225)');L(x+8,y+7,x+w-8,y+7,'rgb(128,186,225)');L(x+8,y+w/2-7,x+w-8,y+w/2-7,'rgb(128,70,225)')}},1/.30);tileN.colorSpace=THREE.NoColorSpace;
  const grain=(a,b)=>canvasTex(1024,512,(g,w,h)=>{g.fillStyle=a;g.fillRect(0,0,w,h);for(let k=0;k<4;k++){const y=k*h/4;g.fillStyle=`rgba(${k%2?'90,45,10':'255,225,170'},.10)`;g.fillRect(0,y,w,h/4);for(let i=0;i<46;i++){g.strokeStyle=`rgba(110,58,20,${rr(.03,.13)})`;g.lineWidth=rr(.6,2.4);g.beginPath();const yy=y+rr(2,h/4-2),am=rr(0,5);for(let x=0;x<=w;x+=32)g.lineTo(x,yy+Math.sin(x/w*6.283*(1+i%2)+k)*am);g.stroke()}g.fillStyle='rgba(70,32,8,.42)';g.fillRect(0,y,w,2.2)}},1);
  const wood=grain('#fff2e0');
- W.shell=(root,lm,to)=>{const big=[];root.traverse(o=>{if(o.isMesh)big.push(o)});
+ W.shell=(root,lm,to)=>{const big=[];root.traverse(o=>{if(o.isMesh)big.push(o)});tubs(big,to);
  for(const o of big){const lv=!o.geometry.attributes.uv1&&!!o.geometry.attributes.color,m=o.material.clone();o.material=m;const k=m.name;baked(m,lv?null:lm);
   if(k==='k_tile'){m.map=tile;m.normalMap=tileN;m.normalScale.set(.6,.6);m.roughness=.16;m.envMapIntensity=.9}
   if((k==='k_wood'||k==='k_woodd')&&!lv)m.map=wood;

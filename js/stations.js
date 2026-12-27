@@ -2,6 +2,7 @@
 import {THREE,E,B,V,clone,geo,canvasTex,hitbox,shadows,Ring,tw,wait,arc,steam,spark,drops,snd,clamp,lerp,rr,R,ease} from './engine.js';
 import {H} from './hands.js';
 import {S,ING,FILC,open,inv} from './data.js';
+import {tub} from './world.js';
 export const G={hold:null,use:()=>true,add(){},pop(){},say(){},wants:()=>0,have:()=>0,burn(){},done:{}};   // filled in by game.js
 const GREEN='#5fd36a',ORANGE='#ffab2e',WHITE='#ffffff',DARK='#6b3b2a';
 const fast=k=>S.up[k]?.75:1;
@@ -40,7 +41,7 @@ class Bung extends Station{
    const h=hitbox(.17,.05,.25,V(0,.03,.02),{st:this,a:'m',i});g.add(h);this.hits.push(h)}
   this.hit(.19,.05,.20,B(-.66,.84,1.035),'pick','bean');this.hc=this.hit(.19,.05,.20,B(-.66,1.04,1.035),'pick','cream');
   const bi=clone('b_bean');bi.position.copy(B(-.66,.84,.982));this.g.add(bi);this.cr=clone('b_cream');this.cr.position.copy(B(-.66,1.04,.982));this.g.add(this.cr);
-  this.hs=this.hit(.19,.05,.20,B(-.66,1.24,1.035),'pick','sea');this.sr=clone('b_cream');this.sr.traverse(m=>{if(m.isMesh)m.material=m.material.clone()});this.sr.position.copy(B(-.66,1.25,.985));this.g.add(this.sr);const st=new THREE.MeshStandardMaterial({color:'#4b423e',metalness:.6,roughness:.42}),rim=new THREE.MeshStandardMaterial({color:'#d9d2cc',metalness:.5,roughness:.35});this.sb=new THREE.Group();const bx=(x,y,z,w,h,d,mt)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);m.position.set(x,z,-y);m.castShadow=m.receiveShadow=true;this.sb.add(m)};bx(0,0,.006,.196,.012,.196,st);for(const s of[-1,1]){bx(s*.098,0,.049,.006,.098,.2,st);bx(0,s*.098,.049,.2,.098,.006,st);bx(s*.099,0,.099,.011,.007,.21,rim);bx(0,s*.099,.099,.21,.007,.011,rim)}this.sb.position.copy(B(-.66,1.25,.955));this.g.add(this.sb);this.sc=-1;
+  this.hs=this.hit(.19,.05,.20,B(-.66,1.24,1.035),'pick','sea');this.sr=clone('b_cream');this.sr.traverse(m=>{if(m.isMesh)m.material=m.material.clone()});this.sr.position.copy(B(-.66,1.25,.985));this.g.add(this.sr);this.sb=tub(.196,.196,.096);this.sb.position.copy(B(-.66,1.25,.955));this.g.add(this.sb);this.sc=-1;
   this.ket=clone('x_kettle');this.ket.position.copy(B(.56,.62,.952));this.ket.rotation.y=-2.5;shadows(this.ket);this.g.add(this.ket);this.hit(.24,.26,.24,B(.56,.62,1.07),'pick','bpb')}
  cam(){return[B(0,-.17,1.70),B(0,.95,1.175)]}
  items(){return['bpb','bean',...(open('bc')?['cream']:[]),...(open('bs')?['sea']:[])]}
