@@ -98,6 +98,8 @@ function faceD(d,n,mood,shut){const key=['D',d.n||n.key,mood,shut?1:0].join();if
   g.setTransform(1,0,0,1,0,0)})}
 let BLOB;
 export class Person{
+ // the legs go by the way really covered since the last frame, so the foot on the ground stays where it is: slow walkers take short, calm steps
+ gait(dt){const p=this.o.position,q=this.lp;if(!q){this.lp=p.clone();this.gv=0;this.gp=R()*6;this.sw=.4;return this.gp}const d=Math.hypot(p.x-q.x,p.z-q.z);q.copy(p);if(this.walk&&dt>0&&d<.6){const v=d/dt/this.s;this.gv+=(v-this.gv)*Math.min(1,dt*12);this.sw=clamp(.62*Math.sqrt(this.gv/1.65),.12,.62);this.gp+=Math.PI*d/this.s/Math.sin(this.sw)}return this.gp}
  constructor(d,lite){const sn=d.sn??S.sn??0,nd=this.nd=(d===CREW?d.nd:wear(d.nd||(lite?{...ND[d.n],lo:1}:ND[d.n]),sn,d.n)),k=(d.n||d.id)+(lite?'~':'')+sn,g=cache[k]||(cache[k]=buildD(nd)),mt=matD||=surf(),hd=nd.hd||1;this.d=d;this.s=nd.s*1.06;const o=this.o=new THREE.Group();o.scale.setScalar(this.s);
   const mk=(q,p)=>{const m=new THREE.Mesh(q,mt);if(p)m.position.set(...p);return m};
   this.up=new THREE.Group();o.add(this.up);this.body=mk(g.body);this.hd=new THREE.Group();this.hd.position.set(0,.985+.190*hd,.008);this.hd.scale.setScalar(hd);const ax=.150,ay=.893,lx=.074,ly=.5;this.hd.add(mk(g.head));
@@ -107,7 +109,7 @@ export class Person{
   const sh=new THREE.Mesh(BLOB||=new THREE.PlaneGeometry(.7,.5),E.M.blob||(E.M.blob=new THREE.MeshBasicMaterial({map:E.soft,color:'#0a0a18',transparent:true,opacity:.55,depthWrite:false})));sh.rotation.x=-Math.PI/2;sh.position.y=.02;o.add(sh)}
  setMood(m,shut){this.mood=m;this.fm.map=faceD(this.d,this.nd,m,shut);if(this.fm.map.flipY){this.fm.map.flipY=false;this.fm.map.needsUpdate=true}if(!this.i){this.i=1;this.fm.needsUpdate=true}}
  update(dt){const t=this.ph+=dt;this.bl-=dt;if(this.bl<0){if(this.shut){this.shut=0;this.bl=rr(1.6,5);this.setMood(this.mood)}else{this.shut=1;this.bl=.12;this.setMood(this.mood,1)}}
-  const w=this.walk,s=Math.sin(t*9.5)*w;this.ll.rotation.x=s*.62;this.lr.rotation.x=-s*.62;this.up.position.y=Math.abs(Math.cos(t*9.5))*.028*w+Math.sin(t*2)*.004;this.up.rotation.z=Math.sin(t*9.5)*.03*w;
+  const w=this.walk,g=this.gait(dt),a=this.sw,s=Math.asin(Math.sin(g)*.96)/1.287*w*a/.62;this.ll.rotation.x=s*.62;this.lr.rotation.x=-s*.62;this.up.position.y=Math.abs(Math.cos(g))*.045*a*w+Math.sin(t*2)*.004;this.up.rotation.z=Math.sin(g)*.03*w;
   const A=this.pA=lerp(this.pA||0,this.mood==='a'&&!w?1:0,Math.min(1,dt*6)),J=this.pH=lerp(this.pH||0,this.mood==='h'&&!w?1:0,Math.min(1,dt*6)),br=Math.sin(t*2)*.02;this.al.rotation.set(-s*.6-J*.35,0,-.13-A*.30-br);this.ar.rotation.set(s*.6-(this.hold?1.15:J*.35),0,.13+A*.30+br);this.up.position.y+=J*Math.abs(Math.sin(t*4))*.012;if(A>.5)this.lr.rotation.x=-Math.max(0,Math.sin(t*8))*.22;if(this.wave>0){this.wave-=dt;this.al.rotation.set(0,0,-2.5+Math.sin(t*14)*.28)}
   // on a stool: legs forward under the table, a hand going back and forth to the plate
   this.ks=lerp(this.ks,this.sit,Math.min(1,dt*7));if(this.nd.long)this.ll.visible=this.lr.visible=this.ks<.3;if(this.ks>.01){const k=this.ks;this.ll.rotation.x=lerp(this.ll.rotation.x,-1.42,k);this.lr.rotation.x=lerp(this.lr.rotation.x,-1.42,k);if(!this.wave||this.wave<=0){const e=this.pe=lerp(this.pe||0,this.eat?1:0,Math.min(1,dt*5)),b=Math.max(0,Math.sin(t*2.6))*e;this.al.rotation.x=lerp(this.al.rotation.x,-.62,k);this.ar.rotation.x=lerp(this.ar.rotation.x,-.62-1.25*b,k);this.ar.rotation.z-=.30*b*k;this.eb=b}}

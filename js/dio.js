@@ -45,7 +45,7 @@ export const Dio={on:0,spin:0,t:0,fly:0,cast:[],
    if(l>2){const q=put(nd(who[4]||'다은이'),-2.62,7.50,0,{sit:1,ks:1,eat:1});q.setMood('h');q.o.position.y=.02}if(alOn().length)put(CREW,-.25,4.1,.4).setMood('h')}
   else [[.72,2.05],[-.05,2.02],[1.75,2.1],[2.4,2.55],[-.75,2.6]].slice(0,l+1).forEach(([x,y],i)=>{const q=put(nd(who[i]),x,y,[.12,0,-.15,-.2,.2][i]);q.setMood(i===1?'n':'h')});
   // passers-by on the pavement, some of them in pairs
-  const y0=p?10.35:6.6;[[-6.4,0,1,.62],[-7.1,.42,1,.62],[7.6,.55,-1,.80],[13.5,.1,-1,.70],[-15,.3,1,.86]].slice(0,E.w<700||S.gfx===2?3:2+Math.min(3,l)).forEach(([x,y,d,v],i)=>{const q=put(nd(who[7-i]||'민준이'),x,y0+y,d*Math.PI/2,{walk:1});q.v=d*v;q.setMood(i%2?'n':'h')});
+  const y0=p?10.35:6.6;[[-6.4,0,1,.95],[-7.1,.42,1,.95],[7.6,.55,-1,1.20],[13.5,.1,-1,1.05],[-15,.3,1,1.30]].slice(0,E.w<700||S.gfx===2?3:2+Math.min(3,l)).forEach(([x,y,d,v],i)=>{const q=put(nd(who[7-i]||'민준이'),x,y0+y,d*Math.PI/2,{walk:1});q.v=d*v;q.setMood(i%2?'n':'h')});
   const d=q=>{const f=q.food;q.dispose();f?.removeFromParent()};this.clear=()=>{L.forEach(d);this.cast=[]}},
  async show(){const p=S.place?1:0;this.p=p;const[o]=await Promise.all([this.load(p),this.near_(p)]);for(const q of M)if(q)q.visible=q===o;o.sea.forEach((q,i)=>q.visible=i===S.sn);if(o.leaf){o.leaf.visible=S.sn>0;if(S.sn)o.leaf.children.forEach((m,i)=>m.material.color.set(LF[S.sn][i%3]))}
   const lv=lvl();for(const k in o.gr)o.gr[k].visible=k==='lan'?!!S.up.lantern:k==='dlv'?!!S.dl:lv>=+k[2];this.clear?.();this.people(p);this.cut(p,1);if(p)this.floor();else if(this.fl)this.fl.visible=false;H.L.show(false);H.R.show(false);H.L.root.visible=H.R.root.visible=false;
