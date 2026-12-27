@@ -196,7 +196,11 @@ function updCust(dt){W.near=S.place?g.cs.filter(c=>c.st==='in'||c.st==='out'||c.
 const turnTo=(a,b,k)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*Math.min(1,k)};
 // ---------------- floating things ----------------
 const scr=p=>{const v=p.clone().project(E.cam);return{x:(v.x+1)/2*E.w,y:(1-v.y)/2*E.h,ok:v.z<1}};
-function float(t,p,c=''){const s=scr(p);if(!s.ok){s.x=E.w/2;s.y=E.h*.4}const e=el('div','fw '+c,`<b>${t}</b>`);e.style.transform=`translate(${clamp(s.x,90,E.w-90)}px,${clamp(s.y-30,130,E.h-190)}px)`;$('#fx').append(e);setTimeout(()=>e.remove(),1150)}
+function float(t,p,c=''){const s=scr(p);if(!s.ok){s.x=E.w/2;s.y=E.h*.4}const e=el('div','fw '+c,`<b>${t}</b>`),x=clamp(s.x,90,E.w-90);let y=clamp(s.y-30,130,E.h-190);
+ // words that would land on each other: the same word replaces the older one, a different one goes above it
+ for(const o of [...$('#fx').children])if(o.t_===t&&Math.abs(o.x_-x)<70&&Math.abs(o.y_-y)<60)o.remove();
+ for(let i=0;i<3;i++)if([...$('#fx').children].some(o=>o.t_&&Math.abs(o.x_-x)<100&&Math.abs(o.y_-y)<28))y=Math.max(40,y-32);
+ e.t_=t;e.x_=x;e.y_=y;e.style.transform=`translate(${x}px,${y}px)`;$('#fx').append(e);setTimeout(()=>e.remove(),1150)}
 function flyIcon(k,p){const s=scr(p),i=el('img','fi');i.src=op(k);$('#fx').append(i);const r=$('#tr').getBoundingClientRect(),a={x:clamp(s.x,0,E.w),y:clamp(s.y,0,E.h)},b={x:r.right-40,y:r.bottom-10};if(ST[cur].side>0){i.remove();return}i.animate([{transform:`translate(${a.x}px,${a.y}px) scale(1.4)`},{transform:`translate(${(a.x+b.x)/2}px,${Math.min(a.y,b.y)-40}px) scale(1.2)`,offset:.5},{transform:`translate(${b.x}px,${b.y}px) scale(.6)`}],{duration:620,easing:'ease-in-out'}).onfinish=()=>i.remove()}
 // ---------------- HUD ----------------
 const hud={step:''};
@@ -214,7 +218,7 @@ function money(){$('#mon').textContent=won(S.money)+'원';$('#mon').classList.to
 function steps(){const s=ST[cur],h=s.hint()||{},q=s.steps(),ni=q.findIndex(x=>!x[2]),key=JSON.stringify([q,h.t]);if(key!==hud.step){hud.step=key;const n=ni<0?q.length-1:ni,x=q[n];$('#steps').innerHTML=`<img src="${ing2(x[0])}" alt=""><div class="tx"><div id="hint">${h.t||x[1]}</div><div class="ds">${q.map((y,i)=>`<i class="${y[2]?'ok':i===ni?'now':''}"></i>`).join('')}<span>${x[1]}</span></div></div>`}
  if(h.item!==hud.hi){hud.hi=h.item;document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('hint',b.dataset.k===h.item&&b.dataset.k!==G.hold))}
  const m=$('#mark'),show=h.at&&(S.ease==='easy'||S.day<3);m.hidden=!show;if(show){const p=scr(h.at);m.style.transform=`translate(${p.x}px,${p.y}px)`}}
-const ing2=k=>`a/ic/${k==='stock'?'bpb':k}.webp`;
+const ing2=k=>k==='sea'||PP[k]?ing(k):k==='tc'||k==='rb'?op(k):`a/ic/${k==='stock'?'bpb':k}.webp`;
 // an upright phone with a short window: style.css has a tighter layout for it
 const SHORT=()=>E.w<600&&E.h<=700&&E.h>=E.w,LOW=()=>E.h<=520&&E.w>=E.h; // LOW: a phone on its side
 function tickets(){const sh=SHORT(),lo_=LOW();if(sh||lo_){const e=$('#evc'),v=e.hidden?0:sh?e.offsetWidth+5:29;if(hud.ev!==v){hud.ev=v;$('#hud').style.setProperty('--ev',v+'px')}}const l=g.cs.filter(c=>c.st==='wait'),low=false,w=lo_?clamp((E.w-306)/Math.max(1,l.length)-5,50,92):E.w>=700?Math.max(low?80:78,Math.min(E.w<=900||E.h<=620?132:158,(E.w-(low?72:E.w<1000?20:426))/Math.max(1,l.length)-(E.w<1000?5:8))):Math.min(108,(E.w-12)/Math.max(1,l.length)-4),top=lo_?-6:sh?70:E.w<700?(E.h<520?0:126):E.w<1000&&(E.w<E.h||g.end&&!low)?100:9,front=Math.cos(rig.yaw)>.6;// a rich shop has a wide money chip: the slips stay left of it
@@ -305,7 +309,7 @@ async function endless(){await startDay(null,[1e9,1e9,1e9],[]);Object.assign(g,{
 const fish=(n,back)=>[0,1,2].map(i=>`<img class="${i<n?'':back&&i===n?'back':'off'}" src="a/ic/bp.webp" alt="">`).join('');
 function lives(){const k=g.served%20;$('#lives').innerHTML=`<p>${fish(g.life)}</p><i class="${g.life<3?'':'full'}"><u style="width:${g.life<3?k*5:0}%"></u></i>`;$('#fi').hidden=!!g.over}
 // the three fish in the middle of the screen: at the start, when one is lost and when one comes back
-function cheer(k){const e=$('#big');e.innerHTML=`<div><p>${k==='lost'?[0,1,2].map(i=>`<img class="${i<g.life?'':i===g.life?'gone':'off'}" src="a/ic/bp.webp" alt="">`).join(''):[0,1,2].map(i=>`<img class="${i<g.life?k==='back'&&i===g.life-1?'pop':'':'off'}" src="a/ic/bp.webp" alt="">`).join('')}</p>${k==='lost'?'<b>손님이 그냥 갔어요</b>':k==='back'?'<b>하나 되찾았어요!</b>':''}</div>`;e.className='';void e.offsetWidth;e.className='on '+k}
+function cheer(k){const e=$('#big');$('#hour').classList.remove('on');e.innerHTML=`<div><p>${k==='lost'?[0,1,2].map(i=>`<img class="${i<g.life?'':i===g.life?'gone':'off'}" src="a/ic/bp.webp" alt="">`).join(''):[0,1,2].map(i=>`<img class="${i<g.life?k==='back'&&i===g.life-1?'pop':'':'off'}" src="a/ic/bp.webp" alt="">`).join('')}</p>${k==='lost'?'<b>손님이 그냥 갔어요</b>':k==='back'?'<b>하나 되찾았어요!</b>':''}</div>`;e.className='';void e.offsetWidth;e.className='on '+k}
 // a new hour: a little busier, sometimes with something going on in the alley
 function hour(){const h=++g.h;g.r=D.hourRules(h);g.ev=D.hourEv(h);g.calm=g.cr=0;const e=$('#evc');e.hidden=!g.ev;if(g.ev)e.textContent=EV[g.ev].h;$('#dayn').textContent=D.hourN(h);const b=$('#hour');b.innerHTML=`<b>${D.hourN(h)}</b>${g.ev?`<span>${EV[g.ev].h}</span>`:''}`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');if(h)snd('doorbell',.5);g.sp=Math.min(g.sp,2)}
 // the quiet end of an hour: the supplier comes by, and everything so far is saved

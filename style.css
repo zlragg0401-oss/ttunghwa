@@ -276,3 +276,10 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 
 /* the attic: only the slips and the way down */
 #dn{display:none;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5}.upv #dn{display:block}.upv :is(#bot,#steps,#rl,#rr,#mark,#done){display:none!important}
+/* a standing tablet: the note of the day sits beside the clock, the row under it belongs to the finished food */
+@media(min-width:600px) and (max-width:999px) and (min-height:621px){#hud.end #tl{display:flex;flex-direction:row;align-items:center;gap:8px}#hud.end #tl .chip.ev{margin:0}}
+/* a tall phone: seven or more kinds of finished food go three to a row, above the turning buttons */
+@media(max-width:599px) and (min-height:701px){#hud.end #done:has(span:nth-child(7)){max-width:168px;gap:4px;max-height:128px;overflow:hidden}#done:has(span:nth-child(7)) span{height:29px;padding:0 7px 0 4px;gap:2px;font-size:13.5px;border-radius:10px;min-width:53px;box-sizing:border-box}#done:has(span:nth-child(7)) img:not(.bg){width:23px;height:23px}}
+@media(max-width:599px) and (min-height:701px) and (max-height:779px){#hud.end #done{max-width:168px!important;max-height:98px!important;overflow:hidden;gap:4px}#done span{height:29px;padding:0 7px 0 4px;gap:2px;font-size:13.5px;min-width:53px;box-sizing:border-box}#done img:not(.bg){width:23px;height:23px}}
+/* the hour in big letters never lies over a new delivery card on a phone */
+@media(max-width:699px){#hud:has(#dlc.on) #hour{visibility:hidden}}
