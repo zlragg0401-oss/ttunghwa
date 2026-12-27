@@ -63,11 +63,11 @@ float knit(vec3 p){float u=atan(p.x,p.z)*.13/.0150,v=p.y/.0115;float x=fract(u)-
 int sf=int(vMt+.5);float hh=0.;float fw=length(fwidth(vPo));float fd=1.-smoothstep(.0035,.0085,fw);
 if(sf==2){hh=knit(vPo)*fd;diffuseColor.rgb*=mix(.93,.66+.46*hh,fd);}
 if(sf==3){float a=n3(vPo*420.),b=n3(vPo*60.);diffuseColor.rgb*=.94+.10*(b)*1.+(a-.5)*.16*fd;}
-if(sf==1){float w=n3(vec3(vSt.x*8.,vSt.y*3.,vPo.y*5.)),w2=n3(vec3(vSt.x*22.,vSt.y*4.,vPo.y*7.));hh=(w*.62+w2*.38*fd);diffuseColor.rgb*=.62+.76*hh;}`)
+if(sf==1){float x=vSt.x;hh=.5+.5*cos(x*17.)*(1.-x*.5);diffuseColor.rgb*=1.12-.30*x*x+(hh-.5)*.17*fd;}`)
  .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=sf==0?.62:sf==1?.50:sf==2?.95:sf==3?.92:sf==4?.60:.42;`)
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-if(sf==2||sf==1){float am=sf==1?.0022*fd:.0032;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float bx=dFdx(hh)*am,by=dFdy(hh)*am;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(bx*r1+by*r2));}`)
+if(sf==2||sf==1){float am=sf==1?.0006*fd:.0032;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float bx=dFdx(hh)*am,by=dFdy(hh)*am;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(bx*r1+by*r2));}`)
  .replace('#include <opaque_fragment>',`{float nv=1.-saturate(dot(normal,normalize(vViewPosition)));float e=nv*nv;vec3 lum=vec3(dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.33)));
 if(sf==0)outgoingLight+=diffuseColor.rgb*vec3(.20,.055,.03)*(.35+e)*.8;else if(sf==2||sf==3)outgoingLight+=diffuseColor.rgb*e*.30;else if(sf==1)outgoingLight+=vec3(1.,.86,.7)*pow(nv,3.)*.05;}
 #include <opaque_fragment>`)};return m};
