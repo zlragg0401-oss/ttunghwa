@@ -1,4 +1,5 @@
 // the working day: camera, input, customers, orders, screens
+import {peekGuests} from './guest.js';
 import {fovOf,offOf,steam,THREE,E,canvasTex,settle,B,V,init,initFX,resize,sunAt,tick,tw,wait,FX,snd,loop,vol,tune,unlock,hush,sounds,clone,shadows,clamp,lerp,rr,R,spark,hitbox,arc} from './engine.js';
 import * as D from './data.js';
 import {S,PROD,PK,ING,IK,FREE,ST_N,ST_D,SHOP,HOME,STY,DEP,NPC,LV,EV,won,open,openIng,isNew,inv} from './data.js';
@@ -296,6 +297,7 @@ async function enter(){if(Dio.fly||Dio.busy)return;close();ov.kind='title';snd('
 {let x0=null;const o=$('#ov');o.addEventListener('pointerdown',e=>{if(Dio.on&&!Dio.fly&&!e.target.closest('button'))x0=[e.clientX,Dio.spin]});addEventListener('pointermove',e=>{if(x0)Dio.spin=clamp(x0[1]-(e.clientX-x0[0])/E.w*1.6,-.55,.75)});addEventListener('pointerup',()=>x0=null);addEventListener('pagehide',()=>{if(g&&!window.__test)keepDay()})}
 function morning(short){S.mid=null;short=short===true;const d=S.day,long=d>2&&!short,rec=S.rec[D.recKey()];if(S.up.phone)for(const k of IK)if(openIng(k))D.buy(k,D.need(k));const gift=D.gifts(),hp=d>1&&D.help();D.store();
  let ev=null;if(d>2&&S.evDay===d)ev=S.ev;else if(d>2){ev=R()<.7?Object.keys(EV).filter(k=>k!==S.ev)[R()*3|0]:null;S.ev=ev;S.evDay=d;D.store()}
+ if(S.sd>=D.SLEN-1)peekGuests((S.sn+1)%4);
  const nw=PK.filter(isNew),goal=D.goals(),ms=D.missions();
  panel('morning',`<div class="pn"><header><span>${S.sc?SEAN[S.sn]+' ':''}${d}일차 아침</span><small>${LV[D.lvl()][1]}</small></header><div class="bd">
  ${nw.length?`<div class="new">${nw.map(k=>`<div><img src="${op(k)}" alt=""><span>${PROD[k].n}<br><small>${d===1?won(PROD[k].p)+'원':'새 메뉴!'}</small></span></div>`).join('')}</div>`:''}
@@ -394,7 +396,7 @@ function home(){if(!S.place){const f=S.dep>=DEP;return`<div class="mvp"><img src
 // ---------------- story scenes ----------------
 const cast=[];
 function clearDay(){goDown(1);LF.t=0;LF.q.length=0;uncard();crewOut();if(g){g.cs.forEach(c=>{if(c.dl){dropDl(c);return}c.p.dispose();c.el.remove();(c.food||[]).forEach(f=>f.removeFromParent())});g.shelf.forEach(e=>e.o.removeFromParent());g=null}G.done={};G.hold=null;for(const k in ST)ST[k].reset()}
-function actor(name,x,y,carry){const p=new Person(name.nd?name:NPC.find(n=>n.n===name));name=name.n||name;p.o.position.copy(B(x,y,S.place?gy(y):LIFT));p.name=name;if(carry){const b=clone('box');b.position.set(0,.70,.33);b.scale.setScalar(.92);p.up.add(b);p.box=b;p.carry=1}E.scene.add(p.o);cast.push(p);return p}
+function actor(name,x,y,carry,far){const p=new Person(name.nd?name:NPC.find(n=>n.n===name),far);name=name.n||name;p.o.position.copy(B(x,y,S.place?gy(y):LIFT));p.name=name;if(carry){const b=clone('box');b.position.set(0,.70,.33);b.scale.setScalar(.92);p.up.add(b);p.box=b;p.carry=1}E.scene.add(p.o);cast.push(p);return p}
 function go(p,pts,face=0,sp=1.7){return new Promise(ok=>{p.path=pts.slice();p.walk=1;p.sp=sp;p.fc=face;p.ok=ok})}
 function updCast(dt){for(const p of cast){p.update(dt);if(p.path){if(follow(p,p.path,dt,p.sp)){p.path=null;p.walk=0;p.ok()}}else if(p.fc!=null)p.o.rotation.y=turnTo(p.o.rotation.y,p.fc,dt*7)}W.near=S.place?cast.filter(p=>p.path).map(p=>({x:p.o.position.x,z:p.o.position.z,d:-1})):null}
 const curtain=async(on_,txt)=>{const f=$('#fade');if(txt!=null)f.innerHTML=`<b>${txt}</b>`;f.classList.toggle('on',on_);await new Promise(r=>setTimeout(r,window.__test?20:on_&&txt?900:520))};
@@ -463,7 +465,7 @@ const THANK={a:'하루가 힘들 때마다 여기로 왔어요. 다 사장님 �
 function yard(on_){const P=S.place;W.wall(on_);if(P)outside(on_);if(on_)W.stall.visible=false;else if(!P)W.stall.visible=true;for(const k in W.deco)for(const o of W.deco[k])o.visible=!on_;W.quiet=on_?1:0;for(const w of W.walk)w.o.visible=!on_}
 async function feast(again){if(!again&&(S.fd||D.lvl()<4))return 0;close();ov.kind='scene';await curtain(true,again?'잔칫날 저녁':'‘전설의 분식집’이 된 날');stageOn();const n=NARROW(),P=S.place;
  if(!again){await shotTo(...(P?[B(0,1.0,1.62),B(0,3.2,.62)]:[B(0,1.0,1.60),B(0,2.4,.88)]));const k=actor('하린이',P?2.6:-3.2,P?7.15:2.9);await curtain(false);snd('doorbell',.6);await go(k,[...(P?[[0,7.15],[0,6.05]]:[]),[n?0:.2,P?2.3:2.12]],0,3.2);k.cheer=1;await talk('하린이','사장님, 사장님! 오늘은 문 닫고 얼른 나와 보세요!');await curtain(true,'골목으로 나가 보니');k.dispose();cast.length=0}
- yard(true);const F=buildFeast();FX.feast={up:()=>F.up(E.wall)};const A=NPC.map((q,i)=>{const[x,y,z]=SPOTS[i],p=actor(q.n,x,y);p.o.position.y=z;p.fc=-x*.12;p.o.rotation.y=p.fc;return p}),all=t=>{for(const p of A){p.setMood('h');p.cheer=t*rr(.7,1.2);if(R()<.5)p.wave=t}};
+ yard(true);const F=buildFeast();FX.feast={up:()=>F.up(E.wall)};const A=NPC.map((q,i)=>{const[x,y,z]=SPOTS[i],p=actor(q.n,x,y,0,true);p.o.position.y=z;p.fc=-x*.12;p.o.rotation.y=p.fc;return p}),all=t=>{for(const p of A){p.setMood('h');p.cheer=t*rr(.7,1.2);if(R()<.5)p.wave=t}};
  const look=(x,z=0,k=1)=>[B(x*(n?.85:.45),n?1.75:1.55,1.62+z),B(x*(n?.95:.62),TY+1,(n?.92:.86))],say_=async(who,l)=>{const i=NPC.findIndex(q=>q.n===who);shotTo(...look(i<0?0:SPOTS[i][0]),.9);const q=talk(who,l);for(const p of A)p.setMood('h');return q};
  if(S.pr[8])tune('sera');for(const p of A)p.setMood('h');await shotTo(B(n?-1.5:-.9,1.35,2.35),B(n?-1.7:-.7,TY+1,1.25));await wait(.4);await curtain(false);await shotTo(B(n?1.5:.5,1.4,2.1),B(n?1.7:.4,TY+1,1.2),3.4);all(1);snd('star',.8);for(const x of[-2,-1,0,1,2])spark(B(x,TY+1,2.1),14,[1,.8,.5]);await shotTo(...look(0,.1),1.4);await wait(.3);
  await say_('순자 할머니','오늘은 사장님이 손님이야. 앉아요, 우리가 다 차렸어.');await say_('김 사장님','첫날엔 꼬치 하나 팔고도 그렇게 좋아하더니. 이제 전설의 분식집이네!');

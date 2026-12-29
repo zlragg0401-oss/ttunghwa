@@ -1,4 +1,5 @@
 // everything that is only looked at: shop shell, street picture, snow, traffic, decorations
+import {loadGuests,dressGuests} from './guest.js';
 import {PAL,THREE,E,B,V,glb,tex,env,baked,canvasTex,clone,shadows,rr,R,lerp,clamp,img} from './engine.js';
 import {S,STY} from './data.js';
 import {Person,stranger} from './people.js';
@@ -26,8 +27,8 @@ function tubs(big,to){const v=V(),had=TUBS.map(t=>t[4].map(()=>0));
  const m4=new THREE.Matrix4();TUBS.forEach(([w,d,h,z,l],a)=>{const on=l.filter((_,b)=>had[a][b]);if(!on.length)return;const g=tub(w,d,h,on.length);on.forEach(([x,y],i)=>g.children.forEach(c=>c.setMatrixAt(i,m4.setPosition(x,z,-y))));to.add(g)})}
 const STREET=['a/street.webp','a/street1.webp','a/street2.webp','a/street3.webp'];
 export async function loadWorld(on){
- let n=0;const st=p=>p.then(x=>{on(++n/8);return x});
- const [s,d,p,lm,sky]=await Promise.all([st(glb('a/static.json')),st(glb('a/dyn.json')),st(glb('a/people.json')),st(tex('a/lm.webp',false)),st(tex(STREET[S.sn])),st(env('a/env.png')),st(fonts()),st(glb('a/cars.json')).then(parts),glb('a/bikes.json').then(parts)]);
+ let n=0;const st=p=>p.then(x=>{on(++n/9);return x});
+ const [s,d,p,lm,sky]=await Promise.all([st(glb('a/static.json')),st(glb('a/dyn.json')),st(glb('a/people.json')),st(tex('a/lm.webp',false)),st(tex(STREET[S.sn])),st(env('a/env.png')),st(fonts()),st(glb('a/cars.json')).then(parts),glb('a/bikes.json').then(parts),st(loadGuests(S.sn))]);
  E.scene.add(W.out,W.stall);parts(d);parts(p);lm.flipY=false;lm.channel=1;lm.needsUpdate=true;
  for(const k in E.M){const m=E.M[k];if(!m.isMeshStandardMaterial)continue;m.envMapIntensity=.9;if(m.metalness>.6)m.envMapIntensity=1.25}
  lidFish();
@@ -80,7 +81,7 @@ const AIR=[()=>({t:E.soft,s:.055,s2:.085,v:1,o:.9,sw:.16}),
  ()=>({t:dot((g,w)=>{g.translate(w/2,w/2);g.rotate(-.7);g.fillStyle='#fff';g.beginPath();g.moveTo(-26,0);g.bezierCurveTo(-8,-22,14,-16,27,0);g.bezierCurveTo(14,16,-8,22,-26,0);g.fill();g.strokeStyle='rgba(120,60,10,.45)';g.lineWidth=2;g.beginPath();g.moveTo(-26,0);g.lineTo(25,0);g.stroke()}),s:.115,s2:.15,v:.75,o:1,sw:.5,n:.16,n2:.6,c:['#f2a227','#e0662a','#f7cc52','#c9482a']})];
 function air(){const p=W.air=AIR[W.sn](),g=W.snow.geometry,m=W.snow.material,N=g.attributes.position.count;let c=g.attributes.color;if(!c)g.setAttribute('color',c=new THREE.BufferAttribute(new Float32Array(N*3),3));const k=new THREE.Color;for(let i=0;i<N;i++){k.set(p.c?p.c[i%p.c.length]:'#ffffff');c.setXYZ(i,k.r,k.g,k.b)}c.needsUpdate=true;m.vertexColors=true;m.opacity=p.o;m.map=p.t;m.needsUpdate=true;W.hv=null}
 // bring the street, the air and the pictures behind the menus to the season of the save
-export async function season(){document.body.dataset.sn=S.sn;if(W.sn===S.sn)return;const n=S.sn,t=await tex(STREET[n]);t.generateMipmaps=true;t.anisotropy=8;const u=E.M.street.uniforms.m,o=u.value;u.value=t;o.dispose();W.sn=n;carLight();air();for(const w of W.walk)w.dispose();W.walk.length=0}
+export async function season(){document.body.dataset.sn=S.sn;if(W.sn===S.sn)return;const n=S.sn,[t]=await Promise.all([tex(STREET[n]),dressGuests(n)]);t.generateMipmaps=true;t.anisotropy=8;const u=E.M.street.uniforms.m,o=u.value;u.value=t;o.dispose();W.sn=n;carLight();air();for(const w of W.walk)w.dispose();W.walk.length=0}
 // a clear line-drawn bungeoppang cast into the outside of every lid
 function lidFish(){const L=E.P.mup;let y=0;for(const m of[...L.children]){if(m.material.name==='k_ironf'){L.remove(m);continue}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<.03&&p.getZ(i)>.07&&p.getZ(i)<.15)y=Math.max(y,p.getY(i))}
  const t=canvasTex(256,384,(g,w,h)=>{const fish=()=>{g.beginPath();g.moveTo(128,26);g.bezierCurveTo(196,52,214,150,190,214);g.bezierCurveTo(182,238,166,252,158,266);g.bezierCurveTo(182,282,212,312,216,350);g.bezierCurveTo(184,362,150,350,128,326);g.bezierCurveTo(106,350,72,362,40,350);g.bezierCurveTo(44,312,74,282,98,266);g.bezierCurveTo(90,252,74,238,66,214);g.bezierCurveTo(42,150,60,52,128,26);g.closePath()};
@@ -162,7 +163,7 @@ function ride(dt){const c=W.bike||(W.bike={o:new THREE.Group(),t:rr(3,7),v:0,n:0
  if(!c.v){if((c.t-=dt)<0){const k=++c.n%2?'bike':'moto';setBike(c,k);c.v=rr(...TWO[k].v);c.a=0;c.o.position.copy(B(-14,k==='bike'?4.72:4.95,0));c.o.visible=true}return}
  c.o.position.x+=c.v*dt;c.a+=c.v*dt*(c.k==='bike'?1.9:0);for(const w of c.wh)w.rotation.z-=c.v*dt/c.r;const p=c.p,b=c.k==='bike';p.walk=0;p.update(dt);p.o.children[0].position.y=0;p.up.rotation.set(b?.20:.06,0,0);
  // hands on the bars, feet round with the pedals
- p.al.rotation.set(b?-1.12:-1.18,0,.10);p.ar.rotation.set(b?-1.12:-1.18,0,-.10);p.ll.rotation.set(b?-.62+.40*Math.sin(c.a):-1.02,0,0);p.lr.rotation.set(b?-.62-.40*Math.sin(c.a):-1.02,0,0);p.hd.rotation.set(-.10,p.hd.rotation.y*.4,0);c.o.rotation.x=b?Math.sin(c.a)*.025:0;
+ if(p.ride)p.ride(b,c.a);else{p.al.rotation.set(b?-1.12:-1.18,0,.10);p.ar.rotation.set(b?-1.12:-1.18,0,-.10);p.ll.rotation.set(b?-.62+.40*Math.sin(c.a):-1.02,0,0);p.lr.rotation.set(b?-.62-.40*Math.sin(c.a):-1.02,0,0);p.hd.rotation.set(-.10,p.hd.rotation.y*.4,0);}c.o.rotation.x=b?Math.sin(c.a)*.025:0;
  if(c.o.position.x>14){c.v=0;c.t=rr(6,15);c.o.visible=false}}
 export function updateWorld(dt,heavy){ride(dt);
  const p=W.snow.geometry.attributes.position,a=p.array,q=W.sq,t=E.wall,A=W.air,rain=W.sn===2&&heavy,fly=W.sn===2&&!heavy,vy=fly?0:A.v*(heavy&&W.sn!==2?1.6:1);
