@@ -2,7 +2,7 @@
 // They answer to the same names as Person in people.js (walk, sit, eat, hold, carry, wave, cheer, setMood ...).
 import {THREE,E,V,img,clamp,lerp,R,rr} from './engine.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-const FILE={'수진 씨':['sujin',1.40],'하린이':['harin',1.02],'박 할아버지':['park',1.36],'준호 씨':['junho',1.38],'유나 씨':['yuna',1.43],'소희 씨':['sohee',1.40],'영철 아저씨':['yeong',1.36],'지은 씨':['jieun',1.44],'세라 씨':['sera',1.37],'태호 씨':['taeho',1.41],'마르코 씨':['marco',1.35],'건우 순경':['geonu',1.39],'덕수 아저씨':['deoksu',1.45],'보람 씨':['boram',1.40],'김 사장님':['kim',1.41],'미숙 이모':['misuk',1.36],'순자 할머니':['sunja',1.27],'옥분 할머니':['okbun',1.25],'민준이':['minjun',1.37],'다은이':['daeun',1.36],'도윤이':['doyun',1.01],'시우':['siu',1.03]},DATA={};
+const FILE={'수진 씨':['sujin',1.40],'하린이':['harin',1.02],'박 할아버지':['park',1.36],'준호 씨':['junho',1.38],'유나 씨':['yuna',1.43],'소희 씨':['sohee',1.40],'영철 아저씨':['yeong',1.36],'지은 씨':['jieun',1.44],'세라 씨':['sera',1.37],'태호 씨':['taeho',1.41],'마르코 씨':['marco',1.35],'건우 순경':['geonu',1.39],'덕수 아저씨':['deoksu',1.45],'보람 씨':['boram',1.40],'김 사장님':['kim',1.41],'미숙 이모':['misuk',1.36],'순자 할머니':['sunja',1.27],'옥분 할머니':['okbun',1.25],'민준이':['minjun',1.37],'다은이':['daeun',1.36],'도윤이':['doyun',1.01],'시우':['siu',1.03],'알바':['alba',1.40],'최 과장':['choi',1.38],'박 대리':['bakd',1.41],'막내 하늘 씨':['haneul',1.37]},DATA={};
 // clothes for the time of year: a file of its own (v_name1 spring, 2 summer, 3 autumn), or the winter one with other colours
 const OWN={1:'sujin sohee yuna junho park harin yeong taeho jieun',2:'sujin yuna sohee jieun sera daeun misuk sunja harin doyun junho minjun taeho marco yeong kim park',3:'sujin yuna sohee junho park harin yeong taeho jieun'};
 const TINT={misuk:{1:[['#c95a80','#ee9db6'],['#6fa274','#9cc48f']],3:[['#c95a80','#a8563f'],['#6fa274','#8a7a4c']]},sunja:{1:[['#95609b','#c79ad0']],3:[['#95609b','#8c4a4e']]},kim:{1:[['#6f8159','#a3b57c'],['#5c6c49','#869a62']],3:[['#6f8159','#86663f'],['#5c6c49','#6b4f30']]},marco:{1:[['#5aa089','#8ecbb0']],3:[['#5aa089','#77854e']]},doyun:{1:[['#3f74b8','#6fa9d8'],['#2a3f73','#4a78ae']],3:[['#3f74b8','#7c4a34'],['#2a3f73','#4f2f24']]},sera:{1:[['#474857','#a78fc0']],3:[['#474857','#7a3a44']]}};
@@ -12,13 +12,16 @@ const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;
 // small screens get a smaller fold picture; the title waits for the first few guests only, the others follow while it is showing
 const SMALL=Math.min(screen.width,screen.height)<600;
 // only the clothes of the season that is on are fetched; the others wait until their season comes
-export async function loadGuests(sn=0,all){await MeshoptDecoder.ready;const L=Object.entries(FILE).filter(([n])=>!DATA[n+sn]),go=q=>Promise.all(q.map(e=>load(e,sn)));window.__guests=0;WANT=sn;if(!Object.keys(DATA).length)NOW=sn;
- await go(L.slice(0,6));const rest=(async()=>{for(let i=6;i<L.length;i+=4)await go(L.slice(i,i+4));WANT===sn&&(window.__guests=22)})();if(all)await rest;else rest.then(0)}
+// first: the people the title scene is about to show; nobody may stand there as the old doll with the big head
+export async function loadGuests(sn=0,all,first=[]){await MeshoptDecoder.ready;const L=Object.entries(FILE).filter(([n])=>!DATA[n+sn]).sort((a,b)=>first.includes(b[0])-first.includes(a[0])),K=Math.max(6,L.filter(([n])=>first.includes(n)).length),go=q=>Promise.all(q.map(e=>load(e,sn)));window.__guests=0;WANT=sn;if(!Object.keys(DATA).length)NOW=sn;
+ await go(L.slice(0,K));const rest=REST=(async()=>{for(let i=K;i<L.length;i+=4)await go(L.slice(i,i+4));WANT===sn&&(window.__guests=22)})();if(all)await rest;else rest.then(0)}
 // the season turns: everybody changes before the curtain opens, then last season's clothes leave the memory
 export async function dressGuests(sn){if(sn===NOW&&WANT===sn)return;WANT=sn;await Promise.race([loadGuests(sn,1),new Promise(r=>setTimeout(r,20000))]);const o=NOW;NOW=sn;if(o!==sn)for(const n in FILE){const D=DATA[n+o];if(!D||!DATA[n+sn])continue;delete DATA[n+o];for(const g of[...Object.values(D.G),...Object.values(D.F)])g.dispose();D.A.normalMap?.dispose();D.A.dispose()}}
 // the day before, the next clothes are fetched quietly into the browser's store
 export function peekGuests(sn){if(PEEK===sn)return;PEEK=sn;(async()=>{for(const[f]of Object.values(FILE)){const k=fileOf(f,sn);for(const e of['json','webp'])try{await(await fetch(`a/v_${k}.${e}`)).blob()}catch{}}})()}
-let PEEK=-1;
+let PEEK=-1,REST=null;
+// wait until these people (or everybody) are there, but never for ever on a poor line
+export const guestsReady=(names,sn,ms=15000)=>!names||names.some(n=>!DATA[n+sn]&&!DATA[n+NOW])?Promise.race([REST||0,new Promise(r=>{const t0=performance.now(),f=()=>names?.every(n=>DATA[n+sn]||DATA[n+NOW])||performance.now()-t0>ms?r():setTimeout(f,80);f()})]):Promise.resolve();
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 function tint(a,v,T){const L=T.map(([p,q])=>[hx(p),hx(q)]);for(let i=0;i<v*4;i+=4)for(const[p,q]of L){const k=(a[i]+a[i+1]+a[i+2])/(p[0]+p[1]+p[2]);if((k>.45&&k<.66||k>.93&&k<1.06)&&Math.abs(a[i]-p[0]*k)<4&&Math.abs(a[i+1]-p[1]*k)<4&&Math.abs(a[i+2]-p[2]*k)<4){for(let j=0;j<3;j++)a[i+j]=Math.min(255,q[j]*k);break}}}
 async function load([n,[f0,h]],sn){try{const f=fileOf(f0,sn),T=f===f0&&sn&&TINT[f0]?.[sn];

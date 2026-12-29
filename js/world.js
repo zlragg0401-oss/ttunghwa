@@ -1,7 +1,7 @@
 // everything that is only looked at: shop shell, street picture, snow, traffic, decorations
 import {loadGuests,dressGuests} from './guest.js';
 import {PAL,THREE,E,B,V,glb,tex,env,baked,canvasTex,clone,shadows,rr,R,lerp,clamp,img} from './engine.js';
-import {S,STY} from './data.js';
+import {S,STY,NPC,crowd} from './data.js';
 import {Person,stranger} from './people.js';
 // shared by every car and bike that goes by
 const PL1=new THREE.PlaneGeometry(1,1),PL2=new THREE.PlaneGeometry(2.1,.62).rotateX(-Math.PI/2);
@@ -28,7 +28,7 @@ function tubs(big,to){const v=V(),had=TUBS.map(t=>t[4].map(()=>0));
 const STREET=['a/street.webp','a/street1.webp','a/street2.webp','a/street3.webp'];
 export async function loadWorld(on){
  let n=0;const st=p=>p.then(x=>{on(++n/9);return x});
- const [s,d,p,lm,sky]=await Promise.all([st(glb('a/static.json')),st(glb('a/dyn.json')),st(glb('a/people.json')),st(tex('a/lm.webp',false)),st(tex(STREET[S.sn])),st(env('a/env.png')),st(fonts()),st(glb('a/cars.json')).then(parts),glb('a/bikes.json').then(parts),st(loadGuests(S.sn))]);
+ const [s,d,p,lm,sky]=await Promise.all([st(glb('a/static.json')),st(glb('a/dyn.json')),st(glb('a/people.json')),st(tex('a/lm.webp',false)),st(tex(STREET[S.sn])),st(env('a/env.png')),st(fonts()),st(glb('a/cars.json')).then(parts),glb('a/bikes.json').then(parts),st(loadGuests(S.sn,0,['알바',...crowd().slice(0,8)]))]);
  E.scene.add(W.out,W.stall);parts(d);parts(p);lm.flipY=false;lm.channel=1;lm.needsUpdate=true;
  for(const k in E.M){const m=E.M[k];if(!m.isMeshStandardMaterial)continue;m.envMapIntensity=.9;if(m.metalness>.6)m.envMapIntensity=1.25}
  lidFish();
@@ -154,13 +154,14 @@ export function setCar(c,k,col){const T=CARS[k],o=c.o;o.clear();c.r=T.r;c.wh=[];
  const pl=PL1,fl=(m,x,w,d,y)=>{const e=new THREE.Mesh(pl,m);e.rotation.x=-Math.PI/2;e.scale.set(w,d,1);e.position.set(x,y,0);e.renderOrder=1;o.add(e)};fl(q[2],0,T.f*2.7,T.w*3.2,.012);fl(q[1],T.f+1.5,3.6,2.1,.016)}
 // ---- two wheels: a bicycle on the way home from the shops, a scooter with somebody's dinner. They keep to the near kerb
 const TWO={bike:{r:.33,ax:[-.52,.52],v:[1.7,2.2],y:.36,c:['#2f8f86','#c9554a','#e0a93a','#5b7fb8']},moto:{r:.24,ax:[-.60,.56],v:[3.0,3.8],y:.20,c:['#e8b23a','#4aa79a','#d9604a']}};
+const seen=()=>[...(W.busy?.()||[]),...W.walk.map(w=>w.d.n)];
 function setBike(c,k){const T=TWO[k],o=c.o;c.p?.dispose();o.clear();c.k=k;c.r=T.r;c.wh=[];c.paint||=E.P.car_bike.children.find(m=>m.material.name==='carbody').material.clone();c.paint.color.set(T.c[R()*T.c.length|0]);lit(c.paint);
  const dress=q=>q.traverse(m=>{if(m.isMesh){if(m.material.name==='carbody')m.material=c.paint;else lit(m.material)}});const b=clone('car_'+k);dress(b);o.add(b);for(const x of T.ax){const w=clone('car_w_'+k);dress(w);w.position.set(x,T.r,0);o.add(w);c.wh.push(w)}
- const p=c.p=new Person(k==='moto'?{n:'태호 씨'}:R()<.25?{n:'다은이'}:stranger(),1);p.o.rotation.y=Math.PI/2;p.o.position.set(k==='bike'?-.20:-.24,T.y,0);p.o.children.at(-1).visible=false;o.add(p.o);
+ const p=c.p=new Person(c.w,1);p.o.rotation.y=Math.PI/2;p.o.position.set(k==='bike'?-.20:-.24,T.y,0);p.o.children.at(-1).visible=false;o.add(p.o);
  const q=new THREE.Mesh(PL2,E.M.carlit?E.M.carlit[2]:new THREE.MeshBasicMaterial({map:E.soft,color:'#0a0a18',transparent:true,opacity:.7,depthWrite:false}));q.position.y=.012;q.renderOrder=1;o.add(q);
  if(k==='moto'&&E.M.carlit){const h=new THREE.Sprite(E.M.carlit[0]);h.scale.setScalar(.55);h.position.set(.60,.98,0);o.add(h)}}
 function ride(dt){const c=W.bike||(W.bike={o:new THREE.Group(),t:rr(3,7),v:0,n:0});if(!c.o.parent){c.o.visible=false;W.out.add(c.o)}if(W.quiet){c.v=0;c.t=rr(3,8);c.o.visible=false;return}
- if(!c.v){if((c.t-=dt)<0){const k=++c.n%2?'bike':'moto';setBike(c,k);c.v=rr(...TWO[k].v);c.a=0;c.o.position.copy(B(-14,k==='bike'?4.72:4.95,0));c.o.visible=true}return}
+ if(!c.v){if((c.t-=dt)<0){const k=++c.n%2?'bike':'moto';c.w=k==='moto'?stranger([],['태호 씨']):stranger(seen(),['다은이','민준이','준호 씨','마르코 씨','지은 씨']);if(!c.w){c.t=4;return}setBike(c,k);c.v=rr(...TWO[k].v);c.a=0;c.o.position.copy(B(-14,k==='bike'?4.72:4.95,0));c.o.visible=true}return}
  c.o.position.x+=c.v*dt;c.a+=c.v*dt*(c.k==='bike'?1.9:0);for(const w of c.wh)w.rotation.z-=c.v*dt/c.r;const p=c.p,b=c.k==='bike';p.walk=0;p.update(dt);p.o.children[0].position.y=0;p.up.rotation.set(b?.20:.06,0,0);
  // hands on the bars, feet round with the pedals
  if(p.ride)p.ride(b,c.a);else{p.al.rotation.set(b?-1.12:-1.18,0,.10);p.ar.rotation.set(b?-1.12:-1.18,0,-.10);p.ll.rotation.set(b?-.62+.40*Math.sin(c.a):-1.02,0,0);p.lr.rotation.set(b?-.62-.40*Math.sin(c.a):-1.02,0,0);p.hd.rotation.set(-.10,p.hd.rotation.y*.4,0);}c.o.rotation.x=b?Math.sin(c.a)*.025:0;
@@ -173,7 +174,7 @@ export function updateWorld(dt,heavy){ride(dt);
  for(const c of W.cars){if(W.quiet){c.v=0;c.t=rr(2,8);c.o.visible=false;continue}c.t-=dt;
   if(!c.v&&c.t<0){const d=c===W.cars[0]?1:-1;W.lane=((W.lane??(R()*LANE.length|0))+1+(R()*2|0))%LANE.length;const k=LANE[W.lane];setCar(c,k);c.v=d*('bus truck ice pick'.includes(k)?rr(2.6,3.4):rr(3.2,4.8));c.o.visible=true;c.o.position.copy(B(-d*19,d>0?5.9:7.5,0));c.o.rotation.y=d>0?0:Math.PI}
   if(c.v){c.o.position.x+=c.v*dt;c.o.children[0].position.y=Math.sin(t*9)*.006;for(const w of c.wh)w.rotation.z+=w.s*Math.abs(c.v)*dt/c.r;if(Math.abs(c.o.position.x)>21){c.v=0;c.t=rr(4,11);c.o.visible=false}}}
- W.nw=(W.nw??2)-dt;if(W.nw<0&&!W.quiet&&W.walk.length<(W.place?2:3)){W.nw=rr(3,8);const d=R()<.5?1:-1,w=new Person(stranger(R()*8|0));w.o.position.copy(B(-d*8.5,rr(3.5,3.85),0));w.o.rotation.y=d*Math.PI/2;w.v=d*rr(.75,1.15);w.walk=1;W.out.add(w.o);W.walk.push(w)}
+ W.nw=(W.nw??2)-dt;if(W.nw<0&&!W.quiet&&W.walk.length<(W.place?2:3)){W.nw=rr(3,8);const d=R()<.5?1:-1,who=stranger(seen().concat(W.bike?.v&&W.bike.p?W.bike.p.d.n:[]));if(who){const w=new Person(who,1);w.o.position.copy(B(-d*8.5,rr(3.5,3.85),0));w.o.rotation.y=d*Math.PI/2;w.v=d*rr(.75,1.15);w.walk=1;W.out.add(w.o);W.walk.push(w)}}
  for(let i=W.walk.length-1;i>=0;i--){const w=W.walk[i];w.o.position.x+=w.v*dt;w.update(dt);if(Math.abs(w.o.position.x)>9){w.dispose();W.walk.splice(i,1)}}
  const c=W.deco.cat;if(c)c[0].rotation.z=Math.sin(t*2.2)*.05;const l=W.deco.lantern;if(l)l.forEach((o,i)=>o.rotation.z=Math.sin(t*1.1+i)*.05)
  if(W.place&&W.cloth){for(const p of W.cloth){let f=0;for(const q of W.near||[]){const dz=q.z+6.30,dx=q.x-p.position.x;if(Math.abs(dz)<.45&&Math.abs(dx)<.34)f+=(q.d||-1)*(1-Math.abs(dz)/.45)*1.1}p.v+=(f-p.rotation.x)*dt*42-p.v*dt*5;p.rotation.x+=p.v*dt+Math.sin(t*1.3+p.position.x*3)*.0004}}

@@ -1,6 +1,6 @@
 // customers and passers-by, built from sculpted parts and merged into a handful of meshes
 import {THREE,E,V,geo,canvasTex,clamp,lerp,R,rr} from './engine.js';
-import {S} from './data.js';
+import {S,NPC} from './data.js';
 import {Guest,guestFor} from './guest.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const cache={},faces={};
@@ -101,7 +101,7 @@ let BLOB;
 export class Person{
  // the legs go by the way really covered since the last frame, so the foot on the ground stays where it is: slow walkers take short, calm steps
  gait(dt){const p=this.o.position,q=this.lp;if(!q){this.lp=p.clone();this.gv=0;this.gp=R()*6;this.sw=.4;return this.gp}const d=Math.hypot(p.x-q.x,p.z-q.z);q.copy(p);if(this.walk&&dt>0&&d<.6){const v=d/dt/this.s;this.gv+=(v-this.gv)*Math.min(1,dt*12);this.sw=clamp(.62*Math.sqrt(this.gv/1.65),.12,.62);this.gp+=Math.PI*d/this.s/Math.sin(this.sw)}return this.gp}
- constructor(d,lite){const sn=d.sn??S.sn??0,G=!window.__old&&guestFor(d,sn);if(G)return new Guest(d,G,ND[d.n],lite);const nd=this.nd=(d===CREW?d.nd:wear(d.nd||(lite?{...ND[d.n],lo:1}:ND[d.n]),sn,d.n)),k=(d.n||d.id)+(lite?'~':'')+sn,g=cache[k]||(cache[k]=buildD(nd)),mt=matD||=surf(),hd=nd.hd||1;this.d=d;this.s=nd.s*1.06;const o=this.o=new THREE.Group();o.scale.setScalar(this.s);
+ constructor(d,lite){const sn=d.sn??S.sn??0,G=!window.__old&&guestFor(d,sn);if(G)return new Guest(d,G,ND[d.n]||d.nd,lite);const nd=this.nd=(d===CREW?d.nd:wear(d.nd||(lite?{...ND[d.n],lo:1}:ND[d.n]),sn,d.n)),k=(d.n||d.id)+(lite?'~':'')+sn,g=cache[k]||(cache[k]=buildD(nd)),mt=matD||=surf(),hd=nd.hd||1;this.d=d;this.s=nd.s*1.06;const o=this.o=new THREE.Group();o.scale.setScalar(this.s);
   const mk=(q,p)=>{const m=new THREE.Mesh(q,mt);if(p)m.position.set(...p);return m};
   this.up=new THREE.Group();o.add(this.up);this.body=mk(g.body);this.hd=new THREE.Group();this.hd.position.set(0,.985+.190*hd,.008);this.hd.scale.setScalar(hd);const ax=.150,ay=.893,lx=.074,ly=.5;this.hd.add(mk(g.head));
   this.al=mk(g.al,[-ax,ay,0]);this.ar=mk(g.ar,[ax,ay,0]);this.up.add(this.body,this.hd,this.al,this.ar);this.ll=mk(g.leg,[-lx,ly,0]);this.lr=mk(g.leg,[lx,ly,0]);o.add(this.ll,this.lr);
@@ -124,9 +124,5 @@ Guest.prototype.gait=Person.prototype.gait;
 export const TEAM=[['최 과장',{sk:'#dfa67c',hair:'nh_neat',hc:'#4a4340',...ves('#4b5a78','#33405a','#c9a25a','#d8d2c4'),x:[glas('#3a2f2a')],leg:'#3b3a40',shoe:'#4a332a',mid:1,s:1.0,iris:'#54301c'}],['박 대리',{sk:'#f0c2a0',hair:'nh_long',hc:'#3a2824',...add(coat('#8d9bb0','#4a5568'),['nt_turt','#f4e9d8',2]),leg:'#3f4658',shoe:'#6a4a3a',f:1,s:.99,hd:.96,iris:'#6b3d20'}],['막내 하늘 씨',{sk:'#eebd98',hair:'nh_tous',hc:'#6a4330',...hoo('#7fae8c'),leg:'#4a5270',shoe:'#efe9dd',s:.97,iris:'#6a4022'}]].map(([n,nd],i)=>({n,nd:{lo:1,br:'#3a2a24',...nd},fav:['em','bp','tb'][i]}));
 // part-timers: knitted top, apron and a cap in the colours of the shop
 export const CREW={n:'알바',nd:{key:'al',lo:1,sk:'#f1c3a0',hair:'nh_longu',hc:'#3a2620',br:'#33241e',body:[['nt_knit','#f2b84b',2],['nt_apro','#c9452f',3],['nt_apet','#fff3dc',4]],arm:[['na_puf','#f2b84b',2],['na_cuf','#f2b84b',2]],x:[['n_cap','#c9452f',3],['n_capb','#fff3dc',4]],leg:'#3f4658',shoe:'#efe9dd',f:1,s:.96,iris:'#5f3620'}};
-// anonymous walkers
-const LOOK=[];
-export function stranger(){if(LOOK.length<10){const p=a=>a[(R()*a.length)|0],f=LOOK.length%2,hat=R()<.4,c=p(['#56657d','#8c4f4f','#c7a878','#4d5f52','#7b6590','#c9ccd2','#4a4e5a']),q=p(['#c8453c','#d9a544','#5f86a8','#eadfcd','#7a9a6a']);
-  let o=p([()=>coat(c),()=>puf(c),()=>hoo(c)])();if(R()<.5)o=add(o,scf(q));else if(o.body[0][0]==='nt_coat')o=add(o,['nt_turt','#e8dfd0',2]);
-  LOOK.push({id:'s'+LOOK.length,nd:{key:'s'+LOOK.length,lo:1,sk:p(['#f0c2a0','#e6b08a','#dca27a']),hair:f?(hat?p(['nh_longu','nh_bobu']):p(['nh_bob','nh_long','nh_pony'])):hat?'nh_neatu':p(['nh_neat','nh_crop']),hc:p(['#2a2020','#3f2a22','#5b3a29','#1d1a1c']),...o,x:hat?bean(q):[],leg:p(['#3a3f52','#4a4640','#33363f','#4a5876']),shoe:p(['#4b362b','#e9e4da','#7a4a3a','#2f3440']),f,s:rr(.96,1.05),iris:'#5f3620',br:'#33241e'}})}
- return LOOK[(R()*LOOK.length)|0]}
+// who walks by in the alley: the regulars themselves in the clothes of the season, but nobody who is already to be seen (no)
+export function stranger(no=[],from){const l=(from||NPC.map(n=>n.n)).map(n=>NPC.find(q=>q.n===n)).filter(n=>n&&guestFor(n,S.sn)&&!no.includes(n.n));return l[(R()*l.length)|0]||null}

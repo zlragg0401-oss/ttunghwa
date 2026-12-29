@@ -1,7 +1,8 @@
 // the load screen: the saved shop as a little model on a stand. The inside is the real shop, the outside comes from tools/dio.py.
 // Pressing "load" flies round the model, in through the open roof and into the eyes of the cook
 import {THREE,E,B,V,glb,baked,canvasTex,clone,shadows,steam,R,rr,lerp,clamp} from './engine.js';
-import {S,NPC,lvl,alOn} from './data.js';
+import {S,NPC,lvl,alOn,crowd} from './data.js';
+import {guestsReady} from './guest.js';
 import {Person,CREW} from './people.js';
 import {H} from './hands.js';
 import {W,setCar} from './world.js';
@@ -39,7 +40,7 @@ export const Dio={on:0,spin:0,t:0,fly:0,cast:[],
    if(!p.length)continue;const o=new THREE.BufferGeometry(),A=(k,v,s)=>o.setAttribute(k,new THREE.Float32BufferAttribute(v,s));A('position',p,3);A('uv',u,2);A('normal',q,3);A('color',k,3);const M=m.material.clone();M.lightMap=null;baked(M,null);const f=new THREE.Mesh(o,M);f.frustumCulled=false;g.add(f)}
   for(const[x,y]of T){const f=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.7).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:E.soft,color:'#1a0a04',transparent:true,opacity:.5,depthWrite:false}));f.position.copy(B(x,y,.018));g.add(f)}E.scene.add(g)},
  people(p){for(const q of this.cast)q.dispose();const L=this.cast=[],put=(d,x,y,r,o={})=>{const q=new Person(d,1);q.o.position.copy(B(x,y,p||o.in?0:-.045));q.o.rotation.y=r;Object.assign(q,o);q.update(.01);E.scene.add(q.o);L.push(q);return q};
-  const nd=k=>({...NPC.find(n=>n.n===k)}),top=Object.entries(S.hearts).filter(([i,h])=>h>0&&NPC[i]).sort((a,b)=>b[1]-a[1]).map(([i])=>NPC[i].n),who=[...new Set([...top,'수진 씨','하린이','김 사장님','민준이','순자 할머니','다은이','박 할아버지','준호 씨'])];
+  const nd=k=>({...NPC.find(n=>n.n===k)}),who=crowd();
   const l=lvl();
   this.me=put(CREW,0,-.12,Math.PI,{in:1});this.me.setMood('h');
   if(p){[[1.62,3.15,1],[1.62,3.15,-1],[1.46,5.05,1],[-1.46,5.05,-1]].slice(0,Math.max(2,l)).forEach(([x,y,s],i)=>{const q=put(nd(who[i]),x+s*.56,y,s>0?-Math.PI/2:Math.PI/2,{sit:1,ks:1,eat:1});q.setMood(i%2?'n':'h');const f=clone(['d_tb','d_t1','d_sd','d_em'][i]);f.position.copy(B(x+s*.16,y,.70));f.rotation.y=i;f.scale.setScalar(1.05);E.scene.add(f);q.food=f});
@@ -49,7 +50,7 @@ export const Dio={on:0,spin:0,t:0,fly:0,cast:[],
   // passers-by on the pavement, some of them in pairs
   const y0=p?W.yd?10.95:10.35:6.6;[[-6.4,0,1,.95],[-7.1,.42,1,.95],[7.6,.55,-1,1.20],[13.5,.1,-1,1.05],[-15,.3,1,1.30]].slice(0,E.w<700||S.gfx===2?3:2+Math.min(3,l)).forEach(([x,y,d,v],i)=>{const q=put(nd(who[7-i]||'민준이'),x,y0+y,d*Math.PI/2,{walk:1});q.v=d*v;q.setMood(i%2?'n':'h')});
   const d=q=>{const f=q.food;q.dispose();f?.removeFromParent()};this.clear=()=>{L.forEach(d);this.cast=[]}},
- async show(){const p=S.place?1:0;this.p=p;const[o]=await Promise.all([this.load(p),this.near_(p)]);if(p&&S.f2&&!o.dm)await glb('a/dorm.json').then(g=>{const q=new THREE.Group(),ms=[];g.scene.updateMatrixWorld(true);g.scene.traverse(x=>{if(x.isMesh)ms.push(x)});for(const x of ms){const m=x.material=x.material.clone();baked(m,null);x.matrixAutoUpdate=false;x.matrix.copy(x.matrixWorld);q.add(x)}o.add(q);o.dm=q}).catch(e=>console.warn(e));if(o.dm)o.dm.visible=!!S.f2;W.liftAt?.();for(const q of M)if(q)q.visible=q===o;o.sea.forEach((q,i)=>q.visible=i===S.sn);if(o.leaf){o.leaf.visible=S.sn>0;if(S.sn)o.leaf.children.forEach((m,i)=>m.material.color.set(LF[S.sn][i%3]))}
+ async show(){const p=S.place?1:0;this.p=p;const[o]=await Promise.all([this.load(p),this.near_(p),guestsReady(['알바',...crowd().slice(0,8)],S.sn)]);if(p&&S.f2&&!o.dm)await glb('a/dorm.json').then(g=>{const q=new THREE.Group(),ms=[];g.scene.updateMatrixWorld(true);g.scene.traverse(x=>{if(x.isMesh)ms.push(x)});for(const x of ms){const m=x.material=x.material.clone();baked(m,null);x.matrixAutoUpdate=false;x.matrix.copy(x.matrixWorld);q.add(x)}o.add(q);o.dm=q}).catch(e=>console.warn(e));if(o.dm)o.dm.visible=!!S.f2;W.liftAt?.();for(const q of M)if(q)q.visible=q===o;o.sea.forEach((q,i)=>q.visible=i===S.sn);if(o.leaf){o.leaf.visible=S.sn>0;if(S.sn)o.leaf.children.forEach((m,i)=>m.material.color.set(LF[S.sn][i%3]))}
   const lv=lvl();for(const k in o.gr)o.gr[k].visible=k==='lan'?!!S.up.lantern:k==='dlv'?!!S.dl&&!W.yd:lv>=+k[2];this.clear?.();this.people(p);if(p)this.room(o);this.cut(p,1);if(p)this.floor();else if(this.fl)this.fl.visible=false;H.L.show(false);H.R.show(false);H.L.root.visible=H.R.root.visible=false;
   this.hid=[E.sun.castShadow];const c=BG[S.sn];this.bg?.dispose();this.bg=canvasTex(512,512,(g,w)=>{const q=g.createRadialGradient(w*.5,w*.58,20,w*.5,w*.55,w*.72);q.addColorStop(0,c[0]);q.addColorStop(1,c[1]);g.fillStyle=q;g.fillRect(0,0,w,w)});E.scene.background=this.bg;FADE.bg.value=this.bg;
   W.quiet=1;for(const w of W.walk)w.o.visible=false;W.street.visible=false;if(W.bike)W.bike.o.visible=false;W.snow.visible=false;this.on=1;this.fly=0;this.t=0;this.fit()},

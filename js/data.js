@@ -192,6 +192,8 @@ export const used=k=>(USE[k]||[k]).some(onb);
 export const need=k=>used(k)?Math.max(0,ING[k].base-inv(k)):0;
 export function buy(k,n){const c=cost(k),m=Math.max(0,Math.min(n,cap(k)-inv(k),Math.floor(S.money/c)));S.money-=m*c;S.inv[k]=inv(k)+m;return m}
 export function gifts(){const g=[];for(const k of IK)if(openIng(k)&&S.inv[k]==null){S.inv[k]=Math.round(ING[k].base*.9);g.push(k)}return g}
+// the people of the title scene: the best friends of the shop first
+export const crowd=()=>[...new Set([...Object.entries(S.hearts).filter(([i,h])=>h>0&&NPC[i]).sort((a,b)=>b[1]-a[1]).map(([i])=>NPC[i].n),'수진 씨','하린이','김 사장님','민준이','순자 할머니','다은이','박 할아버지','준호 씨'])];
 export const lvl=()=>{let i=0;LV.forEach((l,j)=>{if(S.rep>=l[0])i=j});return i};
 export const fee=d=>d<2?0:Math.min(8000,1500+500*(d-2))+(S.place?4000:0);
 // tables out in the alley: what they cost, and whether they are there
