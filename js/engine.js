@@ -93,6 +93,8 @@ export function unlock(){if(AC&&AC.state!=='running')AC.resume().then(bgm).catch
 let TS=null,TK='';function bgm(){if(on||!BUF.bgm||!AC||AC.state!=='running')return;on=true;tune(S.tune&&S.pr[8]?'sera':'bgm')}
 // the song that is playing; the second one is only fetched once it is needed
 export async function tune(k){if(!AC)return;if(k!=='bgm'&&!BUF[k])try{BUF[k]=await AC.decodeAudioData(await(await fetch('snd/'+k+'.mp3')).arrayBuffer())}catch(e){k='bgm'}if(TK===k||!BUF[k]||!on)return;TK=k;const o=TS,g=AC.createGain(),s=AC.createBufferSource(),t=AC.currentTime;if(o){o.g.gain.setTargetAtTime(0,t,.35);o.s.stop(t+2)}g.gain.value=0;g.gain.setTargetAtTime(1,t+(o?.6:0),.3);s.buffer=BUF[k];s.loop=true;s.connect(g).connect(BG);s.start(t+(o?.6:0));TS={s,g};vol()}
+// the song runs a little faster while the shop is on fire
+let BT=1;export function beat(r){BT=r;if(TS&&AC)TS.s.playbackRate.setTargetAtTime(r,AC.currentTime,.12)}
 export function vol(){if(!AC)return;SG.gain.setTargetAtTime(S.snd.s?1:0,AC.currentTime,.05);BG.gain.setTargetAtTime(S.snd.m?.26:0,AC.currentTime,.3)}
 export function snd(k,v=1,r=1){if(E.mute)return;if(!AC||AC.state!=='running'||!BUF[k]||!S.snd.s)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[k];s.playbackRate.value=r*rr(.95,1.05);g.gain.value=v;s.connect(g).connect(SG);s.start(0,lead(BUF[k]))}
 // mp3 files open with a few hundredths of a second of silence: start after it, so a tap is heard when it happens

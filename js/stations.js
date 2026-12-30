@@ -1,13 +1,15 @@
 // the six cooking stations. Each one: items() for the ingredient bar, hits[] to tap, tap(), update(), steps(), hint()
 import {THREE,E,B,V,clone,geo,canvasTex,hitbox,shadows,Ring,tw,wait,arc,steam,spark,drops,snd,clamp,lerp,rr,R,ease} from './engine.js';
 import {H} from './hands.js';
-import {S,ING,FILC,open,inv} from './data.js';
+import {S,ING,FILC,open,inv,stOpen,GREENX} from './data.js';
 import {tub} from './world.js';
 export const G={hold:null,use:()=>true,add(){},pop(){},say(){},wants:()=>0,have:()=>0,burn(){},done:{}};   // filled in by game.js
 const GREEN='#5fd36a',ORANGE='#ffab2e',WHITE='#ffffff',DARK='#6b3b2a';
 const fast=k=>S.up[k]?.75:1;
 export class Cook{ // raw -> just right -> still fine -> burnt
- constructor(need,green,ok){this.t=0;this.need=need;this.g=green*(S.up.timer?1.6:1);this.ok=ok}
+ constructor(need,green,ok){this.t=0;this.need=need;this.g=green*(S.up.timer?1.6:1)*GREENX();this.ok=ok}
+ // in a fever the raw part goes faster, the green time stays as it is
+ go(dt){this.t+=dt*(this.ph?1:E.hot||1)}
  get ph(){const t=this.t-this.need;return t<0?0:t<this.g?1:t<this.g+this.ok?2:3}
  ring(r){const p=this.ph,t=this.t-this.need;if(p===0)r.set(this.t/this.need,WHITE);else if(p===1)r.set(1-t/this.g*.999,GREEN,.05*Math.sin(E.t*7));else if(p===2)r.set(1-(t-this.g)/this.ok*.999,ORANGE,.12*Math.abs(Math.sin(E.t*9)));else r.set(1,DARK)}}
 const Q=c=>c.ph===1?2:c.ph===2?1:0;         // quality 2 just right, 1 fine, 0 burnt
@@ -79,7 +81,7 @@ class Bung extends Station{
  update(dt){const d=this.want-this.rot;this.rot+=d*Math.min(1,dt*11);if(Math.abs(d)>.03)this.tk=(this.tk||0)+dt;this.tt.rotation.y=this.rot;this.cr.visible=open('bc');this.hc.visible=open('bc');this.sr.visible=this.sb.visible=this.hs.visible=open('bs');if(this.sc!==S.sn){this.sc=S.sn;POOL.sea=FILC[S.sn];paint(this.sr,FILC[S.sn]);for(const m of this.m)paint(m.sea,FILC[S.sn])}this.ket.visible=G.hold!=='bpb';
   if(this.aim)H.R.follow(this.world(this.aim,this.aim.st===1?.09:this.aim.st===2?.12:.05),this.aim.st===1?.62:0);
   if(this.cur){const m=this.cur,p=this.world(m,.10);m.fill+=dt*1.05;H.R.follow(p,.62);const s=H.R.tipWorld();for(let k=0;k<2;k++)drops(V(p.x+rr(-.004,.004),p.y-rr(0,.05),p.z),1,[1,.93,.7],.05,.014);m.bat.visible=true;const f=clamp(m.fill);m.bat.scale.set(.35+.65*Math.sqrt(f),1,.35+.65*Math.sqrt(f));m.bat.position.y=-.013*(1-f);m.ring.set(clamp(m.fill/1.16),m.fill>1.16?ORANGE:m.fill>.72?GREEN:WHITE);if(m.fill>1.4)this.release()}
-  for(const m of this.m){if(m.ck){const a=m.ck.ph;if(!m.busy)m.ck.t+=dt;m.ck.ring(m.ring);const p=this.world(m,.05);if(R()<dt*(a===0?2:a===3?9:4))steam(p,.12,a===3?.35:.15);if(a!==m.ck.ph&&m.ck.ph===3)snd('nope',.5)}}}
+  for(const m of this.m){if(m.ck){const a=m.ck.ph;if(!m.busy)m.ck.go(dt);m.ck.ring(m.ring);const p=this.world(m,.05);if(R()<dt*(a===0?2:a===3?9:4))steam(p,.12,a===3?.35:.15);if(a!==m.ck.ph&&m.ck.ph===3)snd('nope',.5)}}}
  state(){let s='';for(const m of this.m)if(m.ck){const p=m.ck.ph;if(p===2)return'hot';if(p>0)s='ready';else s=s||'on'}return s}
  sound(){return this.m.some(m=>m.ck&&m.ck.ph<3)?.22:0}
  steps(){const f=this.hm||this.front(),s=f?f.st:0,k=f&&f.kind?Object.keys(FILL).find(x=>FILL[x]===f.kind):fill();return[['bpb','반죽 붓기',s>0],[k,PUT[k]||ING.sea.n,s>1],['close','덮기',s>2],['flip','뒤집기',s>3],['bp','꺼내기',false]]}
@@ -109,7 +111,7 @@ class Tank extends Station{
   const s=near(s=>!s.o&&!s.busy);if(!s){G.say('육수통이 꽉 찼어요');return}if(!G.use('em'))return;s.busy=1;
   await H.L.reach(s.p.clone().add(V(0,.16,0)),async()=>{const o=s.o=skewer();o.position.copy(s.p).add(V(0,.13,0));o.rotation.set(rr(-.12,.12),rr(0,3),rr(-.16,.16));this.g.add(o);shadows(o);await tw(.2,e=>o.position.y=s.p.y+.13-.095*e,'i');snd('dip',.8);drops(s.p,9,[.95,.75,.35],.5);s.c=new Cook(6.5,45,30)});s.busy=0}
  update(dt){const t=E.t;this.L.nm.offset.set(t*.03,t*.021);if(R()<dt*5)steam(V(this.L.position.x+rr(-.24,.24),.98,this.L.position.z+rr(-.18,.18)),.15,.13);
-  for(const s of this.s)if(s.c){if(s.c.t<s.c.need+s.c.g+20)s.c.t+=dt;s.c.ring(s.r);if(s.o&&!s.busy)s.o.position.y=s.p.y+.035+Math.sin(t*2+s.p.x*9)*.003}
+  for(const s of this.s)if(s.c){if(s.c.t<s.c.need+s.c.g+20)s.c.go(dt);s.c.ring(s.r);if(s.o&&!s.busy)s.o.position.y=s.p.y+.035+Math.sin(t*2+s.p.x*9)*.003}
   const n=Math.min(8,inv('em'));this.raw.forEach((k,i)=>k.visible=i<n)}
  state(){return this.s.some(s=>s.c&&s.c.ph)?'ready':this.s.some(s=>s.c)?'on':''}
  sound(){return .12}
@@ -160,7 +162,7 @@ class Pan extends Station{
   const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),sc=V();for(const m of this.all){if(!m.count)continue;m.material.color.copy(m===this.on?new THREE.Color('#fff'):m===this.ch?mixc('#ffd23a','#ffbe2a',this.red*.4):m===this.nd?mixc('#ffe2a0','#f79a3c',this.red*.8):mixc('#ffffff',m===this.tk?'#ff7a45':'#ff8c55',this.red*.9));
    for(let i=0;i<m.count;i++){const o=m.q[i],w=this.spin*dt*(1-.4*Math.hypot(o.x/.3,o.z/.19)),x=o.x,z=o.z*1.55;o.x=x*Math.cos(w)-z*Math.sin(w);o.z=(x*Math.sin(w)+z*Math.cos(w))/1.55;o.a-=w;const ty=(m===this.on?.016:m===this.ch?.018:.004)+o.d;o.y+=(ty-o.y)*Math.min(1,dt*7);e.set(o.t+Math.sin(t*3+i)*.05*boil,o.a,o.t*.6);q.setFromEuler(e);sc.setScalar(m.s);M.compose(V(c.x+o.x,y+o.y+Math.sin(t*4+i*1.7)*.0022*boil,c.z+o.z),q,sc);m.setMatrixAt(i,M)}m.instanceMatrix.needsUpdate=true}
   if(boil&&R()<dt*14*boil){const x=c.x+rr(-.3,.3),z=c.z+rr(-.2,.2);if(R()<.4)steam(V(x,y+.02,z),.16,.15);else drops(V(x,y+.004,z),1,this.red>.4?[.85,.2,.08]:[.95,.85,.6],.16,.012)}
-  if(this.ck){this.ck.t+=dt;if(this.ck.ph===3)this.ck.t=this.ck.need+this.ck.g+1;this.ck.ring(this.ring)}else if(!this.cur&&!this.stir)this.ring.set(null)}
+  if(this.ck){this.ck.go(dt);if(this.ck.ph===3)this.ck.t=this.ck.need+this.ck.g+1;this.ck.ring(this.ring)}else if(!this.cur&&!this.stir)this.ring.set(null)}
  state(){return this.ck?(this.ck.ph>0?'ready':'on'):this.lev>0?'on':''}
  sound(){return this.ck?.3:this.has.stock?.14:0}
  steps(){const h=this.has,q=[['bpb','육수',h.stock],['sauce','양념장',h.sauce],['tteok','떡',h.tteok],['sheet','어묵',h.sheet],['ladle','젓기',!!this.ck]];if(this.cheese||(open('tc')&&G.wants('tc')>G.have('tc')))q.push(['cheese','치즈',this.cheese]);if(!this.cheese&&(this.ram||(open('rb')&&G.wants('rb')>G.have('rb')&&this.top()!=='cheese')))q.push(['ram','라면사리',this.ram]);q.push([this.kind,'퍼 담기',false]);return q}
@@ -206,7 +208,7 @@ class Toast extends Station{
   await(k==='egg'?H.R:H.L).reach(s.p.clone().add(V(0,.07,0)),async()=>{const o=s.o=food({bread:'bread',egg:'eggp',ham:'ham'}[k],{s:TS});s.y=this.y+{bread:.0135,egg:.013,ham:.006}[k];o.position.copy(s.p);o.position.y=s.y+.05;this.g.add(o);if(k==='egg'){o.scale.set(.2,.4,.2);tintTo(o,'#ffe27a')}await tw(.18,e=>{o.position.y=s.y+.05*(1-e);if(k==='egg')o.scale.set(TS*(.2+.8*e),TS*(.4+.5*e),TS*(.2+.8*e))},'i');snd('sizzle',.8);for(let j=0;j<4;j++)steam(s.p,.12,.25)},{rz:k==='egg'?.8:0});
   s.st=0;s.q=2;s.c=new Cook({bread:5,egg:6,ham:4.5}[k]*fast('fire'),12,9);s.busy=0}
  rdy(s){return s.o&&!s.busy&&s.c&&s.c.ph>0&&(s.k==='ham'||s.st===1)}
- update(dt){this.kb.visible=G.hold!=='ketch';for(const w of this.wt)w.d.visible=w.h.visible=!!w.k;if(!this.busy){const n=this.next(),w=this.wt.find(w=>w.k===n&&!w.busy);if(w)this.take(w)}this.opt.forEach(o=>o.forEach(x=>x.visible=open('t2')));for(const s of this.sl){s.ring&&0;if(s.c&&s.o){if(!s.busy)s.c.t+=dt;s.c.ring(s.r);const c=s.c,f=c.t/c.need,b=c.ph===3?1:c.ph===2?.35:0;if(s.k==='bread')s.o.traverse(m=>{if(m.isMesh)m.material.color.copy(mixc(s.st?'#f0c27c':'#ffffff','#e9b060',f*.8).lerp(new THREE.Color('#3a2418'),b*.8))});else s.o.traverse(m=>{if(m.isMesh)m.material.color.copy(mixc(s.k==='egg'?'#ffe58a':'#ffffff',s.k==='egg'?'#fff2cf':'#e59a86',f).lerp(new THREE.Color('#3a2418'),b*.8))});if(R()<dt*(c.ph===3?8:3))steam(s.p.clone().add(V(0,.03,0)),.11,c.ph===3?.35:.16);if(R()<dt*5)drops(s.p.clone().add(V(rr(-.06,.06),.01,rr(-.06,.06))),1,[1,.9,.6],.18,.006)}else s.r.set(null)}}
+ update(dt){this.kb.visible=G.hold!=='ketch';for(const w of this.wt)w.d.visible=w.h.visible=!!w.k;if(!this.busy){const n=this.next(),w=this.wt.find(w=>w.k===n&&!w.busy);if(w)this.take(w)}this.opt.forEach(o=>o.forEach(x=>x.visible=open('t2')));for(const s of this.sl){s.ring&&0;if(s.c&&s.o){if(!s.busy)s.c.go(dt);s.c.ring(s.r);const c=s.c,f=c.t/c.need,b=c.ph===3?1:c.ph===2?.35:0;if(s.k==='bread')s.o.traverse(m=>{if(m.isMesh)m.material.color.copy(mixc(s.st?'#f0c27c':'#ffffff','#e9b060',f*.8).lerp(new THREE.Color('#3a2418'),b*.8))});else s.o.traverse(m=>{if(m.isMesh)m.material.color.copy(mixc(s.k==='egg'?'#ffe58a':'#ffffff',s.k==='egg'?'#fff2cf':'#e59a86',f).lerp(new THREE.Color('#3a2418'),b*.8))});if(R()<dt*(c.ph===3?8:3))steam(s.p.clone().add(V(0,.03,0)),.11,c.ph===3?.35:.16);if(R()<dt*5)drops(s.p.clone().add(V(rr(-.06,.06),.01,rr(-.06,.06))),1,[1,.9,.6],.18,.006)}else s.r.set(null)}}
  state(){let r='';for(const s of this.sl)if(s.c&&s.o){if(s.c.ph===2)return'hot';if(s.c.ph)r='ready';else r=r||'on'}return r}
  sound(){return this.sl.some(s=>s.o)?.3:0}
  steps(){const n=this.next(),b=this.st,q=[['bread','빵',b.length>0],['egg','계란',this.has('egg')]];if(this.has('ham')||(open('t2')&&G.wants('t2')>G.have('t2')))q.push(['ham','햄',this.has('ham')],['cheese','치즈',this.has('cheese')]);q.push(['cab','양배추',this.has('cab')],['ketch','케첩',this.has('ketch')],['bread','빵 덮기',false]);return q}
@@ -240,7 +242,7 @@ class Fryer extends Station{
   if(FR[k]&&b.it.length<this.mx){if(!G.use(k))return;b.busy=1;await H.L.reach(this.bowl,()=>{snd('dip',.6);drops(this.bowl,5,[1,.93,.72],.3)},{d:.14,back:.01,stay:.05});await H.L.reach(top,()=>{const n=b.it.length,o=food(FR[k][0],{s:1.25});tintTo(o,FR[k][1]);o.position.set((n%2?.055:-.055),.02+(n>>1)*.004,-.10+(n>>1)*.085);o.rotation.y=rr(-.3,.3);b.g.add(o);b.it.push({k,o});shadows(o);snd('plop',.5);return tw(.14,e=>o.position.y=.10-.082*e,'i')},{d:.14});b.busy=0;if(b.go)this.lower(i);else if(b.it.length>=this.mx)G.say('가득 찼어요. 튀기기를 눌러요');return}
   if(!b.it.length){G.say('튀길 재료를 골라 바구니에 담아요');G.flash('kim');return}
   return this.lower(i)}
- update(dt){this.sq.forEach(x=>x.visible=open('sq'));this.sr?.forEach(x=>x.visible=open('sw'));this.oil.forEach((l,i)=>{const b=this.b[i];l.nm.offset.x+=dt*(b.c?.25:.02);l.nm.offset.y+=dt*(b.c?.18:.015)});for(const b of this.b)if(b.c){if(!b.busy)b.c.t+=dt;b.c.ring(b.r);const c=b.c,f=clamp(c.t/c.need);for(const it of b.it){if(f>.45&&!it.f){it.f=1;const o=food(FR[it.k][2],{s:1.2});o.position.copy(it.o.position);o.rotation.copy(it.o.rotation);b.g.add(o);it.o.removeFromParent();it.o=o}if(it.f)it.o.traverse(m=>{if(m.isMesh)m.material.color.copy(mixc('#fff3d0','#ffffff',f).lerp(new THREE.Color('#3a2214'),c.ph===3?.85:c.ph===2?.3:0))});it.o.position.y=.022+Math.sin(E.t*7+it.o.position.z*40)*.004}
+ update(dt){this.sq.forEach(x=>x.visible=open('sq'));this.sr?.forEach(x=>x.visible=open('sw'));this.oil.forEach((l,i)=>{const b=this.b[i];l.nm.offset.x+=dt*(b.c?.25:.02);l.nm.offset.y+=dt*(b.c?.18:.015)});for(const b of this.b)if(b.c){if(!b.busy)b.c.go(dt);b.c.ring(b.r);const c=b.c,f=clamp(c.t/c.need);for(const it of b.it){if(f>.45&&!it.f){it.f=1;const o=food(FR[it.k][2],{s:1.2});o.position.copy(it.o.position);o.rotation.copy(it.o.rotation);b.g.add(o);it.o.removeFromParent();it.o=o}if(it.f)it.o.traverse(m=>{if(m.isMesh)m.material.color.copy(mixc('#fff3d0','#ffffff',f).lerp(new THREE.Color('#3a2214'),c.ph===3?.85:c.ph===2?.3:0))});it.o.position.y=.022+Math.sin(E.t*7+it.o.position.z*40)*.004}
    for(let j=0;j<2;j++)if(R()<dt*22)drops(V(b.g.position.x+rr(-.11,.11),.868,b.g.position.z+rr(-.16,.16)),1,[1,.88,.5],.13,.011);if(R()<dt*4)steam(V(b.g.position.x,.93,b.g.position.z),.16,c.ph===3?.4:.16)}}
  state(){let r='';for(const b of this.b)if(b.c){if(b.c.ph===2)return'hot';if(b.c.ph)r='ready';else r=r||'on'}return r}
  sound(){return this.b.filter(b=>b.c).length*.3}
@@ -266,7 +268,7 @@ class Sundae extends Station{
   this.busy=1;const n=this.sl.length,N=this.need,x0=Math.round(this.cut*n/N),x1=Math.round((this.cut+1)*n/N),x=this.bd.x-.165+((x0+x1)/2)*.0174;if(G.hold)G.pick(null);
   await H.R.reach(V(x,this.bd.y+.05,this.bd.z),async()=>{for(let k=x0;k<x1;k++){const s=this.sl[k],px=s.position.x,j=(k-x0);tw(.09,e=>{H.R.goal.y=this.bd.y+.05-.045*Math.sin(e*Math.PI)},'lin');if(j%2===0){snd('chop',.9);drops(V(px,this.bd.y+.02,this.bd.z),2,[.5,.28,.22],.2,.006)}await wait(.045);tw(.16,e=>{s.rotation.z=-.55*e;s.position.x=px+.004*e-.012*e;s.position.z=this.bd.z+rr(-.0008,.0008)+e*(k%2?.004:-.004)});H.R.goal.x=px+.017}},{d:.1,stay:.02,back:.16,rx:.05});
   this.cut++;if(this.cut>=N){spark(this.bd,12);snd('perfect',.7);word(this.q,this.bd);await wait(.15);const p=this.bd.clone().add(V(0,.05,0));this.sl.forEach(s=>s.removeFromParent());this.sl=[];G.add('sd',this.q,p.clone().add(V(-.08,0,0)));await wait(.15);G.add('sd',this.q,p.clone().add(V(.08,0,0)))}this.busy=0}
- update(dt){const u=S.day>=5;this.tray.forEach((o,i)=>o.visible=u&&i<inv('sd'));if(this.c){this.c.t+=dt;if(this.c.ph===3)this.c.t-=dt;this.c.ring(this.r);this.lid.rotation.z=Math.sin(E.t*24)*.006;if(R()<dt*7)steam(this.pot.clone().add(V(rr(-.14,.14),.14,rr(-.1,.1))),.15,.2)}else if(!this.busy)this.lid.rotation.z=0}
+ update(dt){const u=stOpen('sd');this.tray.forEach((o,i)=>o.visible=u&&i<inv('sd'));if(this.c){this.c.go(dt);if(this.c.ph===3)this.c.t-=dt;this.c.ring(this.r);this.lid.rotation.z=Math.sin(E.t*24)*.006;if(R()<dt*7)steam(this.pot.clone().add(V(rr(-.14,.14),.14,rr(-.1,.1))),.15,.2)}else if(!this.busy)this.lid.rotation.z=0}
  state(){return this.sl.length?'ready':this.c?(this.c.ph?'ready':'on'):''}
  sound(){return this.c?.16:0}
  steps(){const p=!!this.o||this.sl.length;return[['sd1','찜통에 넣기',p],['wait','찌기',(this.c&&this.c.ph>0)||this.sl.length>0],['tongs','꺼내기',this.sl.length>0],['knife',`썰기 ${this.cut}/${this.need}`,false]]}
