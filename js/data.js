@@ -188,7 +188,7 @@ function grow(){const x=GROW.find(([k])=>!S.un[k]);if(x&&S.day>=x[1])S.un[x[0]]=
 // saves from before the three paces and the slower menu: what was already there stays
 const WAS={tb:2,run:3,t1:3,km:4,sd:5,bc:6,t2:7,sq:8,tc:9},TO={easy:'norm',busy:'hard'};
 function mig(s){if((s.v||1)>1)return s;s.v=2;s.ease=TO[s.ease]||'norm';const r=s.rec||{};s.rec={...(r.easy?{norm:r.easy}:{}),...(r.busy?{hard:r.busy}:{})};if(!s.un){s.un={};for(const k in WAS)if((s.day||1)>=WAS[k])s.un[k]=WAS[k];if(s.day>2)s.un.fever=s.day}if(s.day>1||s.total>0)(s.seen||={}).tut=1;return s}
-export const EASE=['easy','norm','hard'],EN=['이지','노말','하드'],lv=()=>Math.max(0,EASE.indexOf(S.ease)),E3=a=>a[lv()];
+export const EASE=['easy','norm','hard'],EN=['쉬움','보통','어려움'],lv=()=>Math.max(0,EASE.indexOf(S.ease)),E3=a=>a[lv()];
 export let S=fresh();
 // three shops can be kept side by side; the first place is the one from before there were several
 const SL_=i=>i?KEY+'-'+(i+1):KEY,read=i=>{try{const s=JSON.parse(localStorage.getItem(SL_(i)));return s&&s.day&&(s.day>1||s.total>0||s.place||s.mid)?s:null}catch(e){return null}};
