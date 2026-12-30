@@ -179,12 +179,13 @@ export const EV={
  critic:{n:'맛 평론가의 방문',h:'맛 평론가의 방문',d:'오늘 손님 중에 평론가가 있어요. 전부 완벽하게 내면 10,000원!'}};
 const KEY='ttunghwa-3d-v2';
 const fresh=()=>({v:2,day:1,money:5000,up:{},hearts:{},inv:{bpb:26,bean:21,em:21},long:1,met:{},cook:{},total:0,served:0,best:{},rep:0,place:0,mv:0,mvd:0,dep:0,sty:{w:0,t:0,c:0},own:{},dl:0,dlo:1,dr:[0,0],told:{},mem:{},prd:{},pr:{},tm:0,tune:0,photo:'',off:{},star:'',sets:[],bd:0,rec:{},pd:0,pend:0,pendr:0,sn:0,sd:0,sc:0,sv:0,sday:0,sea:{},mid:null,al:{},alo:{},alb:0,yd:0,yn:0,f2:0,fn:0,fd:0,fpic:'',ease:'norm',un:{},gp:0,bx:0,fvs:0,seen:{},snd:{m:1,s:1},gfx:0});
-// ---- one new thing at a time: a dish or a new kind of fun, never two together. [what, the first day it may come]
-export const GROW=[['fever',2],['tb',3],['run',4],['t1',5],['gold',6],['km',7],['box',8],['sd',9],['bc',10],['t2',11],['sq',12],['tc',13]];
+// ---- one new thing at a time. Dishes come every fifth day, a new kind of fun on days in between. [what, the first day it may come]
+export const GROW=[['tb',5],['t1',10],['km',15],['sd',20],['bc',25],['t2',30],['sq',35],['tc',40]],GROWF=[['fever',2],['run',4],['gold',6],['box',8]];
 export const FUN={fever:{n:'피버 타임',ic:'fire',d:'빠르게 대접해서 불꽃을 채워요. 가득 차면 눌러 보세요!'},run:{n:'끝없이 영업',ic:'bp',d:'손님을 세 번 놓칠 때까지 계속돼요.'},gold:{n:'황금 음식',ic:'gold',d:'딱 좋게 만들면 가끔 금빛으로 나와요. 값은 다섯 배를 더 받아요!'},box:{n:'행운 상자',ic:'luck',d:'장사를 마치면 상자 하나를 골라 열어요.'}};
 export const has=k=>!!S.un[k];
 export const isNewFun=()=>Object.keys(FUN).filter(k=>S.un[k]>(S.pd||S.day-1));
-function grow(){const x=GROW.find(([k])=>!S.un[k]);if(x&&S.day>=x[1])S.un[x[0]]=S.day}
+// a dish that is due comes first, also on the day the season turns; the rest waits for a day of its own
+function grow(turn){const f=l=>l.find(([k])=>!S.un[k]),due=x=>x&&S.day>=x[1]?x:0,x=due(f(GROW))||!turn&&due(f(GROWF));if(x)S.un[x[0]]=S.day}
 // saves from before the three paces and the slower menu: what was already there stays
 const WAS={tb:2,run:3,t1:3,km:4,sd:5,bc:6,t2:7,sq:8,tc:9},TO={easy:'norm',busy:'hard'};
 function mig(s){if((s.v||1)>1)return s;s.v=2;s.ease=TO[s.ease]||'norm';const r=s.rec||{};s.rec={...(r.easy?{norm:r.easy}:{}),...(r.busy?{hard:r.busy}:{})};if(!s.un){s.un={};for(const k in WAS)if((s.day||1)>=WAS[k])s.un[k]=WAS[k];if(s.day>2)s.un.fever=s.day}if(s.day>1||s.total>0)(s.seen||={}).tut=1;return s}
@@ -200,7 +201,7 @@ export function use(i){const k={snd:S.snd,gfx:S.gfx};seat(i);S=fresh();load();Ob
 export function wipe(i){try{localStorage.removeItem(SL_(i))}catch(e){}}
 export function load(){try{const s=JSON.parse(localStorage.getItem(SL_(slot)));if(s&&s.day){mig(s);if(!s.long){for(const k in s.inv)s.inv[k]=Math.ceil(s.inv[k]*1.3);s.long=1}if(s.sn==null&&s.day>5)s.sd=SLEN-2;S=Object.assign(fresh(),s);if(S.pend&&!S.mid){S.rep+=S.pendr||0;pass(S.pend)}}}catch(e){}return S}
 // n days go by. pd is the day before, so that dishes from every day in between count as new
-export function pass(n){S.pd=S.day;S.day+=n;S.pend=S.pendr=0;S.sd+=n;if(S.sd<SLEN)grow();else{S.sn=(S.sn+1)%4;S.sd=0;S.sc++;S.sday=S.day;S.inv.sea=ING.sea.base}}
+export function pass(n){S.pd=S.day;S.day+=n;S.pend=S.pendr=0;S.sd+=n;const turn=S.sd>=SLEN;grow(turn);if(turn){S.sn=(S.sn+1)%4;S.sd=0;S.sc++;S.sday=S.day;S.inv.sea=ING.sea.base}}
 export const runDays=(t,served)=>served<5?0:Math.min(4,1+(t/240|0));
 export function store(){try{localStorage.setItem(SL_(slot),JSON.stringify(S))}catch(e){}}
 // settings changed in the middle of a day: keep the money and stock that were saved in the morning
@@ -209,7 +210,9 @@ export function storeSet(){try{const s=mig(JSON.parse(localStorage.getItem(SL_(s
 export function help(){if(S.money>=3000)return 0;S.money=3000;for(const k of IK)if(openIng(k))S.inv[k]=Math.max(inv(k),Math.ceil(ING[k].base*.5));return 1}
 export function reset(i=slot){seat(i);const k={snd:S.snd,gfx:S.gfx,ease:S.ease};S=Object.assign(fresh(),k);store();return S}
 // the day a dish came onto the menu, 0 while it is still to come
-const since=k=>{const p=PROD[k];return p.se?S.sc>0?S.sday:0:p.pl?S.place&&S.day>=S.mvd+p.pl-1&&stOpen(p.st)?S.mvd+p.pl-1:0:k==='bp'||k==='em'?1:S.un[k]||0};
+// a dish of the hanok shop waits for the move, and until two days after the corner it is cooked in has opened
+const plDay=p=>Math.max(S.mvd+p.pl-1,stDay(p.st)+2);
+const since=k=>{const p=PROD[k];return p.se?S.sc>0?S.sday:0:p.pl?S.place&&S.day>=plDay(p)?plDay(p):0:k==='bp'||k==='em'?1:S.un[k]||0};
 export const open=k=>since(k)>0;
 export const stOpen=st=>st==='bp'||st==='em'||PK.some(k=>PROD[k].st===st&&!PROD[k].pl&&S.un[k]>0);
 export const stDay=st=>Math.min(...PK.filter(k=>PROD[k].st===st&&!PROD[k].pl&&!PROD[k].se).map(k=>since(k)||1e9));
@@ -254,8 +257,8 @@ export const HOUR=95,CALM=17;
 const HEV=[null,'school','critic','snow','fest',null];
 export const hourEv=h=>HEV[h%6];
 export const hourN=h=>{const t=(17+h)%24,n=(t+11)%12+1;return(!t?'밤 ':t<5?'새벽 ':t<11?'아침 ':t<17?'낮 ':t<20?'저녁 ':'밤 ')+n+'시'};
-// after the eighth hour it goes on getting harder without a floor, so that even a skilled run ends in one sitting
-export function hourRules(h){const e=lv(),r=rules(),l=Math.max(0,h-8);return{...r,len:1e9,gap:Math.max([6.6,5.6,4.2][e],[16.5,12.5,10.8][e]*Math.pow([.942,.935,.915][e],h))*Math.pow(.965,l)/(S.up.board?1.08:1),pat:r.pat*Math.max([.54,.5,.5][e],1.12*Math.pow([.972,.968,.953][e],h))*Math.pow(.935,l),max:Math.min((S.place?6:5)+yd(),([2.4,3,3][e]+h*[.42,.5,.5][e])|0)}}
+// after the eighth hour (sooner while there are few dishes) it goes on getting harder without a floor, so that even a skilled run ends in one sitting
+export function hourRules(h){const e=lv(),r=rules(),l=Math.max(0,h-Math.min(8,3+PK.filter(open).length));return{...r,len:1e9,gap:Math.max([6.6,5.6,4.2][e],[16.5,12.5,10.8][e]*Math.pow([.942,.935,.915][e],h))*Math.pow(.965,l)/(S.up.board?1.08:1),pat:r.pat*Math.max([.54,.5,.5][e],1.12*Math.pow([.972,.968,.953][e],h))*Math.pow(.935,l),max:Math.min((S.place?6:5)+yd(),([2.4,3,3][e]+h*[.42,.5,.5][e])|0)}}
 export const recKey=()=>S.ease;
 // ---- the lucky box after a day: three boxes with something in each, one may be opened
 export function boxes(){const b=Math.min(12000,1500+350*S.day),one=()=>{const r=R(),low=IK.filter(k=>openIng(k)&&used(k)&&inv(k)<cap(k)*.8);return r<.06?{t:'big',v:Math.round(b*7/1000)*1000}:r<.22?{t:'fever'}:r<.45&&low.length?{t:'stock',l:low}:{t:'coin',v:Math.round(b*(.7+R()*1.3)/100)*100}};return[one(),one(),one()]}
