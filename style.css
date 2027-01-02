@@ -319,3 +319,6 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 /* a tall phone: the flame sits just above the turning button, its word beside it */
 @media(max-width:699px) and (min-height:701px){#fev{top:calc(50% - 70px)}#fev b{left:calc(100% + 6px);top:17px;transform:none}.fv #combo{left:10px;top:32%}}
 #hud.tut #tr{z-index:6}#hud.tut #skp{background:#ff8a2b;color:#fff;box-shadow:0 4px 0 #cf5c0c,0 7px 12px rgba(60,20,0,.3)}
+/* back from the morning card to the shop */
+.bk{flex:none;display:flex;align-items:center;gap:3px;height:44px;padding:0 15px 0 8px;border-radius:14px;background:#fff;color:#d5491f;font-size:18px;font-weight:700;letter-spacing:-.03em;text-shadow:none;box-shadow:0 4px 0 #d9650f}.bk:active{transform:translateY(3px);box-shadow:0 1px 0 #d9650f}.bk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.mor header span{flex:1}
+@media(max-width:480px){.bk{height:40px;font-size:16px;padding:0 12px 0 5px}.mor header{padding-left:16px;padding-right:20px}.mor header small{display:none}}@media(max-height:520px) and (min-aspect-ratio:1/1){.bk{height:32px;font-size:15px;border-radius:10px}}
