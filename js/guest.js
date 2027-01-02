@@ -1,6 +1,6 @@
 // the new customers: one sculpted figure each, folds in a normal map, a skeleton that bends at knees and elbows.
 // They answer to the same names as Person in people.js (walk, sit, eat, hold, carry, wave, cheer, setMood ...).
-import {THREE,E,V,img,clamp,lerp,R,rr} from './engine.js';
+import {THREE,E,V,img,clamp,lerp,R,rr,warm} from './engine.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const FILE={'수진 씨':['sujin',1.40],'하린이':['harin',1.02],'박 할아버지':['park',1.36],'준호 씨':['junho',1.38],'유나 씨':['yuna',1.43],'소희 씨':['sohee',1.40],'영철 아저씨':['yeong',1.36],'지은 씨':['jieun',1.44],'세라 씨':['sera',1.37],'태호 씨':['taeho',1.41],'마르코 씨':['marco',1.35],'건우 순경':['geonu',1.39],'덕수 아저씨':['deoksu',1.45],'보람 씨':['boram',1.40],'김 사장님':['kim',1.41],'미숙 이모':['misuk',1.36],'순자 할머니':['sunja',1.27],'옥분 할머니':['okbun',1.25],'민준이':['minjun',1.37],'다은이':['daeun',1.36],'도윤이':['doyun',1.01],'시우':['siu',1.03],'알바':['alba',1.40],'최 과장':['choi',1.38],'박 대리':['bakd',1.41],'막내 하늘 씨':['haneul',1.37]},DATA={};
 // clothes for the time of year: a file of its own (v_name1 spring, 2 summer, 3 autumn), or the winter one with other colours
@@ -16,7 +16,7 @@ const SMALL=Math.min(screen.width,screen.height)<600;
 export async function loadGuests(sn=0,all,first=[]){await MeshoptDecoder.ready;const L=Object.entries(FILE).filter(([n])=>!DATA[n+sn]).sort((a,b)=>first.includes(b[0])-first.includes(a[0])),K=Math.max(6,L.filter(([n])=>first.includes(n)).length),go=q=>Promise.all(q.map(e=>load(e,sn)));window.__guests=0;WANT=sn;if(!Object.keys(DATA).length)NOW=sn;
  await go(L.slice(0,K));const rest=REST=(async()=>{for(let i=K;i<L.length;i+=4)await go(L.slice(i,i+4));WANT===sn&&(window.__guests=22)})();if(all)await rest;else rest.then(0)}
 // the season turns: everybody changes before the curtain opens, then last season's clothes leave the memory
-export async function dressGuests(sn){if(sn===NOW&&WANT===sn)return;WANT=sn;await Promise.race([loadGuests(sn,1),new Promise(r=>setTimeout(r,20000))]);const o=NOW;NOW=sn;if(o!==sn)for(const n in FILE){const D=DATA[n+o];if(!D||!DATA[n+sn])continue;delete DATA[n+o];for(const g of[...Object.values(D.G),...Object.values(D.F)])g.dispose();D.A.normalMap?.dispose();D.A.dispose()}}
+export async function dressGuests(sn){if(sn===NOW&&WANT===sn)return;WANT=sn;await Promise.race([loadGuests(sn,1),new Promise(r=>setTimeout(r,20000))]);const o=NOW;NOW=sn;if(o!==sn)for(const n in FILE){const D=DATA[n+o];if(!D||!DATA[n+sn])continue;delete DATA[n+o];for(const g of[...Object.values(D.G),...Object.values(D.F)]){g.gone=1;g.dispose()}D.A.normalMap&&(D.A.normalMap.gone=1);D.A.normalMap?.dispose();D.A.dispose()}}
 // the day before, the next clothes are fetched quietly into the browser's store
 export function peekGuests(sn){if(PEEK===sn)return;PEEK=sn;(async()=>{for(const[f]of Object.values(FILE)){const k=fileOf(f,sn);for(const e of['json','webp'])try{await(await fetch(`a/v_${k}.${e}`)).blob()}catch{}}})()}
 let PEEK=-1,REST=null;
@@ -24,10 +24,12 @@ let PEEK=-1,REST=null;
 export const guestsReady=(names,sn,ms=15000)=>!names||names.some(n=>!DATA[n+sn]&&!DATA[n+NOW])?Promise.race([REST||0,new Promise(r=>{const t0=performance.now(),f=()=>names?.every(n=>DATA[n+sn]||DATA[n+NOW])||performance.now()-t0>ms?r():setTimeout(f,80);f()})]):Promise.resolve();
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 function tint(a,v,T){const L=T.map(([p,q])=>[hx(p),hx(q)]);for(let i=0;i<v*4;i+=4)for(const[p,q]of L){const k=(a[i]+a[i+1]+a[i+2])/(p[0]+p[1]+p[2]);if((k>.45&&k<.66||k>.93&&k<1.06)&&Math.abs(a[i]-p[0]*k)<4&&Math.abs(a[i+1]-p[1]*k)<4&&Math.abs(a[i+2]-p[2]*k)<4){for(let j=0;j<3;j++)a[i+j]=Math.min(255,q[j]*k);break}}}
+// a breath between two pieces of work, so that no picture on the screen has to wait for all of it
+const breath=()=>new Promise(r=>setTimeout(r));
 async function load([n,[f0,h]],sn){try{const f=fileOf(f0,sn),T=f===f0&&sn&&TINT[f0]?.[sn];
  const[J,n0]=await Promise.all([fetch(`a/v_${f}.json`).then(r=>r.json()),img(`a/v_${f}.webp`)]);let nm=n0;if(SMALL){nm=document.createElement('canvas');nm.width=nm.height=512;nm.getContext('2d').drawImage(n0,0,0,512,512)}const t=new THREE.Texture(nm);t.anisotropy=4;t.needsUpdate=true;
  const D={G:{},F:{},j:J.j,eye:J.eye,h,A:material(t),B:MB||=material(null)};let top=0;
- for(const k in J.m){const m=J.m[k],g=new THREE.BufferGeometry(),vb=(s,w,C)=>{const a=new Uint8Array(m.v*w);MeshoptDecoder.decodeVertexBuffer(a,m.v,w,b64(s));return new C(a.buffer)};
+ for(const k in J.m){await breath();const m=J.m[k],g=new THREE.BufferGeometry(),vb=(s,w,C)=>{const a=new Uint8Array(m.v*w);MeshoptDecoder.decodeVertexBuffer(a,m.v,w,b64(s));return new C(a.buffer)};
   const q=vb(m.p,8,Int16Array),P=new Float32Array(m.v*3);for(let i=0;i<m.v;i++)for(let j=0;j<3;j++)P[i*3+j]=q[i*4+j]/32767*m.q;g.setAttribute('position',new THREE.BufferAttribute(P,3));
   const N=vb(m.n,8,Int16Array),mt=new Uint8Array(m.v);for(let i=0;i<m.v;i++)mt[i]=N[i*4+3];const nb=new THREE.InterleavedBuffer(N,4);g.setAttribute('normal',new THREE.InterleavedBufferAttribute(nb,3,0,true));g.setAttribute('mt',new THREE.BufferAttribute(mt,1));
   const ca=vb(m.c,4,Uint8Array);if(T&&(k==='cloth'||k==='base'))tint(ca,m.v,T);const cb=new THREE.InterleavedBuffer(ca,4);g.setAttribute('color',new THREE.InterleavedBufferAttribute(cb,3,0,true));g.setAttribute('ao',new THREE.InterleavedBufferAttribute(cb,1,3,true));
@@ -36,7 +38,7 @@ async function load([n,[f0,h]],sn){try{const f=fileOf(f0,sn),T=f===f0&&sn&&TINT[
   const ib=(t,s)=>{const a=new Uint8Array(t*4);MeshoptDecoder.decodeIndexBuffer(a,t,4,b64(s));const x=new Uint32Array(a.buffer);return new THREE.BufferAttribute(m.v<65536?Uint16Array.from(x):x,1)};g.setIndex(ib(m.t,m.i));
   if(k.startsWith('eye')){const e=J.eye[k==='eyeL'?0:1][0];g.translate(-e[0],-e[1],-e[2]);g.deleteAttribute('color')}
   if(k==='base')for(let i=1;i<P.length;i+=3)top=Math.max(top,P[i]);D.G[k]=g;const f=D.F[k]=new THREE.BufferGeometry();for(const a in g.attributes)f.setAttribute(a,g.attributes[a]);f.setIndex(m.i2?ib(m.t2,m.i2):g.index)}
- D.k=h/top;D.pose=poser(J.j);if(sn===WANT)DATA[n+sn]=D}catch(e){console.warn('guest',n,e)}}
+ D.k=h/top;D.pose=poser(J.j);D.ball=new THREE.Sphere(V(0,top*.52,0),top*.85);if(sn===WANT){DATA[n+sn]=D;warm(t,...Object.values(D.G),...Object.values(D.F).filter(f=>f.index!==D.G.base?.index))}}catch(e){console.warn('guest',n,e)}}
 // ---------------- look ----------------
 export const GL={grade:{value:new THREE.Vector4(.93,.765,.69,1.06)}};let MB,EY;
 function material(nm){const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,envMapIntensity:.85});if(nm)m.normalMap=nm;
@@ -70,7 +72,7 @@ export class Guest{
   const J=D.j,bo=J.map(([n])=>{const b=new THREE.Bone();b.name=n;return b});J.forEach(([n,p,q],i)=>{const a=q<0?[0,0,0]:J[q][1];bo[i].position.set(p[0]-a[0],p[1]-a[1],p[2]-a[2]);if(q>=0)bo[q].add(bo[i])});m.add(bo[0]);m.updateMatrixWorld(true);
   const inv=J.map(([,p])=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2])),sk=this.sk=new THREE.Skeleton(bo,inv),M=this.M={};this.b=Object.fromEntries(bo.map(b=>[b.name,b]));EY||=new THREE.MeshPhysicalMaterial({color:'#0b0706',roughness:.16,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.22});
   for(const k in GE){if(k.startsWith('eye')){const e=D.eye[k==='eyeL'?0:1][0],h=J[5][1],x=M[k]=new THREE.Mesh(GE[k],EY);x.position.set(e[0]-h[0],e[1]-h[1],e[2]-h[2]);bo[5].add(x);continue}
-   const x=M[k]=new THREE.SkinnedMesh(GE[k],k==='cloth'?D.A:D.B);x.frustumCulled=false;x.bind(sk,new THREE.Matrix4());m.add(x)}
+   const x=M[k]=new THREE.SkinnedMesh(GE[k],k==='cloth'?D.A:D.B);x.boundingSphere=D.ball;x.bind(sk,new THREE.Matrix4());m.add(x)}
   this.hd=this.b.head;this.bl=rr(1,4);this.ph=R()*9;this.walk=this.wave=this.sit=this.ks=this.eat=this.hold=this.W=this.Vv=0;this.setMood('n');
   const sh=new THREE.Mesh(BLOB||=new THREE.PlaneGeometry(.7,.5),E.M.blob||(E.M.blob=new THREE.MeshBasicMaterial({map:E.soft,color:'#0a0a18',transparent:true,opacity:.55,depthWrite:false})));sh.rotation.x=-Math.PI/2;sh.position.y=.02;o.add(sh);this.update(0)}
  setMood(q,shut){this.mood=q;const M=this.M;for(const k of'nha'){M['brow_'+k].visible=q===k;M['mouth_'+k].visible=q===k}M.lid.visible=!!shut;M.eyeL.visible=M.eyeR.visible=!shut}

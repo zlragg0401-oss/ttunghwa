@@ -21,7 +21,7 @@ export function init(canvas){
  const f=E.front=new THREE.DirectionalLight('#ffd9a8',.9);f.position.set(0,2.4,.6);f.target.position.set(0,1.1,-2.2);E.scene.add(f,f.target);
  addEventListener('resize',resize);resize()}
 export function sunAt(x,z){E.sun.position.set(x+.35,3.2,z+(z<0?.55:-.55));E.sun.target.position.set(x,.95,z)}
-export function pixel(){const q=S.gfx||0;return Math.min(devicePixelRatio||1,[E.touch?1.5:1.75,2,1][q])*(q===2?.8:1)}
+export function pixel(){const q=S.gfx||0;return Math.min(devicePixelRatio||1,[E.soft_?1.25:E.touch?1.5:1.75,2,1][q])*(q===2?.8:1)}
 export function resize(){const w=innerWidth,h=innerHeight;E.ren.setPixelRatio(pixel());E.ren.setSize(w,h,false);E.cam.aspect=w/h;E.w=w;E.h=h;
  redo();dispatchEvent(new Event('cam'))}
 // ---------------- loading ----------------
@@ -62,6 +62,13 @@ export function tick(dt){for(let i=T.length-1;i>=0;i--){const w=T[i];w.t+=dt;con
 // let everything that is still moving finish at once, silently (before a new day or going back to the title)
 export async function settle(){E.mute=1;for(let i=0;i<60&&T.length;i++){tick(9);for(let j=0;j<6;j++)await 0}T.length=0;E.mute=0}
 export const arc=(o,to,d=.45,h=.18,spin=0)=>{const a=o.position.clone(),r=o.rotation.y;return tw(d,(e,k)=>{o.position.lerpVectors(a,to,e);o.position.y+=Math.sin(k*Math.PI)*h;if(spin)o.rotation.y=r+spin*e})};
+// ---------------- shapes and pictures go to the graphics chip a little at a time, before anybody has to look at them ----------------
+const WQ=[];let WS,WC,WT,WM;
+export const warm=(...l)=>{WQ.push(...l)},warmLeft=()=>WQ.length;
+export function warmStep(){const t=performance.now();for(let i=0;i<3&&WQ.length&&performance.now()-t<1.5;i++)warmOne(WQ.shift())}
+function warmOne(o){if(o.gone)return;if(o.isTexture){E.ren.initTexture(o);return}
+ if(!WS){WS=new THREE.Scene();WC=new THREE.Camera();WT=new THREE.WebGLRenderTarget(1,1);WM=new THREE.Mesh(o,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));WM.frustumCulled=false;WM.scale.setScalar(0);WS.add(WM)}
+ if(!o.attributes?.position)return;WM.geometry=o;const r=E.ren,t=r.getRenderTarget();r.setRenderTarget(WT);r.render(WS,WC);r.setRenderTarget(t)}
 // ---------------- sprites: steam, sparkle, drops, snow use one pool each ----------------
 class Pool{constructor(n,map,blend,order=5){this.n=n;this.i=0;const g=this.g=new THREE.BufferGeometry();this.p=new Float32Array(n*3).fill(-99);this.c=new Float32Array(n*4);this.s=new Float32Array(n);
   g.setAttribute('position',new THREE.BufferAttribute(this.p,3));g.setAttribute('col',new THREE.BufferAttribute(this.c,4));g.setAttribute('size',new THREE.BufferAttribute(this.s,1));this.q=Array.from({length:n},()=>({l:0}));

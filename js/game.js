@@ -1,9 +1,9 @@
 // the working day: camera, input, customers, orders, screens
 import {peekGuests,guestFor,guestsReady} from './guest.js';
-import {fovOf,offOf,steam,THREE,E,canvasTex,settle,B,V,init,initFX,resize,sunAt,tick,tw,wait,FX,snd,loop,vol,tune,beat,unlock,hush,sounds,clone,shadows,clamp,lerp,rr,R,spark,hitbox,arc} from './engine.js';
+import {fovOf,offOf,steam,THREE,E,canvasTex,settle,B,V,init,initFX,resize,sunAt,warmStep,warmLeft,tick,tw,wait,FX,snd,loop,vol,tune,beat,unlock,hush,sounds,clone,shadows,clamp,lerp,rr,R,spark,hitbox,arc} from './engine.js';
 import * as D from './data.js';
 import {S,PROD,PK,ING,IK,FREE,ST_N,SHOP,HOME,STY,depN,NPC,LV,EV,won,open,openIng,isNew,inv,has,stOpen} from './data.js';
-import {season,loadWorld,updateWorld,decor,style,loadShop,loadYard,loadAttic,atticView,UP,yardOn,back,setPlace,light,W} from './world.js';
+import {season,loadWorld,updateWorld,decor,style,loadShop,loadYard,loadAttic,atticView,UP,yardOn,back,setPlace,light,everyCar,W} from './world.js';
 import {Person,TEAM} from './people.js';
 import {KEEP,pic as kpic,shelf,redraw,SPOT as KSPOT} from './keep.js';
 import {build as buildFeast,SPOTS,TY} from './feast.js';
@@ -365,7 +365,7 @@ function askShut(){const n=g.cs.filter(c=>c.st!=='out'&&c.st!=='eat').length;pan
  on('#no',()=>{paused=false;pause()});on('#ys',()=>{const left=g.cs.some(c=>c.st!=='out');if(g.end)g.over=1;else{for(const m of g.mis)if((m.t==='noleft'||m.t==='noburn')&&g.served<3)m.fail=1;g.t=Math.max(g.t,g.r.len);g.cl=1}
   if(!left)return finish();resume();g.off=null;uncard();lives();G.say('오늘은 여기까지! 남은 손님만 챙겨요')})}
 function resume(){close();paused=false}
-function gfx(){resize();const lite=S.gfx===2;E.ren.shadowMap.enabled=!lite;E.sun.castShadow=!lite;}
+function gfx(){E.soft_=0;E.ren.shadowMap.autoUpdate=true;resize();const lite=S.gfx===2;E.ren.shadowMap.enabled=!lite;E.sun.castShadow=!lite;}
 function endDay(){goDown();paused=true;S.mid=null;uncard();tab='m';$('#fx').innerHTML='';$('#hud').hidden=true;$('#say').classList.remove('on');$('#tale').className='';loops(true);if(g.team&&!g.tms)S.prd[0]=S.day+1;if(g.tms)S.tm=1;const r=g.rev+g.tip,stars=g.goal.filter(v=>r>=v).length,wg=payday(),fee0=D.fee(S.day),fee=fee0+wg;let mb=0;const ok=g.mis.map(m=>mok(m));g.mis.forEach((m,i)=>{if(ok[i])mb+=m.r});if(ok.every(x=>x))mb+=2000;const l0=D.lvl();S.money+=mb-fee0;S.rep+=stars+ok.filter(x=>x).length*.5+g.served*.1;const l1=D.lvl(),day=S.day;S.best[day]=Math.max(S.best[day]||0,stars);S.bx=has('box')&&g.served>=5?1:0;D.pass(1);D.store();const nx=LV[l1+1],pc=nx?(S.rep-LV[l1][0])/(nx[0]-LV[l1][0])*100:100;
  snd(stars?'star':'kaching',.8);
  // first page: stars, money, one story, how close the next grade is. The accounts are one tap away
@@ -593,14 +593,23 @@ function step(dt){E.wall+=dt;if(!paused&&g){if((g.kt=(g.kt||0)+dt)>12&&!window._
  else if(!(g&&(mids||['pause','ask','settings'].includes(ov.kind)))){tick(dt);if(W.scene)updCast(dt)}
  updateWorld(dt,W.wx||g&&g.ev==='snow');for(const k in FX)FX[k].up(dt);
  E.cam.position.copy(rig.p);E.cam.rotation.set(rig.pit+Math.sin(E.wall*.9)*.0016,rig.yaw+Math.sin(E.wall*.6)*.0016,0,'YXZ');E.cam.updateMatrixWorld();updateHands(dt);if(g&&!paused)tickets()}
-// the quiet load screen draws every other frame on phones and tablets, to keep them cool
-const COARSE=matchMedia('(pointer:coarse)').matches;let sk=false,lt=0,slow=0,fr=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-lt)/1000||0);if(window.__stop){lt=t;return}const raw=t-lt;lt=t;if(Dio.on){Dio.step(dt,view);for(const k in FX)FX[k].up(dt);if(!Dio.fly&&COARSE&&(sk=!sk))return;Dio.draw();return}if(ov.kind==='title'){return}step(dt);E.ren.render(E.scene,E.cam);
- if(!paused&&(S.gfx||0)===0&&!window.__test){fr++;if(raw>42)slow++;if(fr>150){if(slow>80){S.gfx=2;gfx();D.storeSet()}fr=slow=0}}}
+// the quiet load screen draws every other frame on phones and tablets, to keep them cool.
+// A 120 Hz screen gets an even 60 pictures a second there: now 120 and now 80 is what the eye takes for a stutter, and it heats the phone
+const COARSE=matchMedia('(pointer:coarse)').matches,HZ=[];let sk=false,lt=0,rt=0,slow=0,fr=0,half=false,late=0;
+const FPS=/[?&]fps/.test(location.search)&&(()=>{const e=el('div');e.style.cssText='position:fixed;left:6px;bottom:4px;z-index:99;font:12px monospace;color:#fff;background:#000a;padding:2px 6px;pointer-events:none';document.body.append(e);let n=0,w=0,b=0,t0=0;return(t,r)=>{n++;w=Math.max(w,r);if(r>25)b++;if(t-t0>1000){e.textContent=`${Math.round(n*1000/(t-t0))} fps  worst ${Math.round(w)} ms  late ${b}  ${E.ren.getPixelRatio()}${E.soft_?' soft':''}${half?' 1/2':''}`;n=w=0;t0=t}}})();
+function even(t){if(!COARSE)return false;if(rt)HZ.push(t-rt);rt=t;if(HZ.length>=60){HZ.sort((a,b)=>a-b);half=HZ[30]<9.5;HZ.length=0}return half&&t-lt<12.5}
+function frame(t){requestAnimationFrame(frame);if(even(t))return;const dt=Math.min(.05,(t-lt)/1000||0);if(window.__stop){lt=t;return}const raw=t-lt;lt=t;warmStep();if(Dio.on){Dio.step(dt,view);for(const k in FX)FX[k].up(dt);if(!Dio.fly&&COARSE&&(sk=!sk))return;Dio.draw();return}if(ov.kind==='title'){return}step(dt);
+ // where the phone has trouble keeping up, the live shadows are drawn for every other picture
+ const sm=E.ren.shadowMap;if(E.soft_){sm.autoUpdate=false;sm.needsUpdate=sk=!sk}E.ren.render(E.scene,E.cam);if(FPS)FPS(t,raw);
+ if(!paused&&(S.gfx||0)===0&&!window.__test){fr++;if(raw>42)slow++;if(raw>21)late++;if(fr>150){if(slow>80){S.gfx=2;gfx();D.storeSet()}else if(COARSE&&!E.soft_&&late>50){E.soft_=1;resize()}fr=slow=late=0}}}
+// everything that first turns up in the middle of a day (the cars, a bicycle, a guest) is drawn once behind the loading picture
+function rehearse(){const all=new THREE.Group(),L=[];all.position.set(0,0,-6);E.scene.add(all);try{everyCar(all);const d=NPC.find(n=>guestFor(n,S.sn));if(d)for(const far of[0,1]){const p=new Person(d,far);all.add(p.o);L.push(p)}}catch(e){console.warn(e)}
+ const c=[];all.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;c.push(o)}});E.ren.render(E.scene,E.cam);for(const o of c)o.frustumCulled=true;for(const p of L)p.dispose();all.removeFromParent();warmStep()}
 (async()=>{D.load();document.body.dataset.sn=S.sn;init($('#c'));initFX();try{await loadWorld(f=>$('#lbar').style.width=f*90+'%')}catch(e){console.error(e);$('#lmsg').textContent='불러오지 못했어요. 새로고침해 주세요.';return}
  await tw0();valance();initStations();if(S.place){await loadShop();shopStations();if(S.yd)await loadYard();if(S.f2)await loadAttic();setPlace(1)}initHands();sounds();W.keep=()=>{shelf();boards()};decor();addEventListener('cam',()=>{if(W.upv){shotTo(...upv());return}if(ST[cur]){const v=view();rig.p.copy(v.p);rig.yaw=v.yaw;rig.pit=v.pit}});gfx();goTo('bp',true);tick(1);
  // draw every station once so that nothing hitches later
  g=null;const pre=[];for(const k in CARRY){let o;try{o=carried(k)}catch(e){}if(!o)continue;const h=new THREE.Group();h.add(shadows(o));h.position.set(0,0,-.6);E.cam.add(h);pre.push(h)}
- for(const k in ST){const hid=[];ST[k].g.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});pre.push(hid);cur=k;const v=view();E.cam.position.copy(v.p);E.cam.rotation.set(v.pit,v.yaw,0,'YXZ');ST[k].update&&0;E.ren.render(E.scene,E.cam);for(const o of pre.pop())o.visible=false;for(const h of pre.splice(0))h.removeFromParent()}cur='bp';goTo('bp',true);tick(1);
+ for(const k in ST){const hid=[];ST[k].g.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});pre.push(hid);cur=k;const v=view();E.cam.position.copy(v.p);E.cam.rotation.set(v.pit,v.yaw,0,'YXZ');ST[k].update&&0;E.ren.render(E.scene,E.cam);for(const o of pre.pop())o.visible=false;for(const h of pre.splice(0))h.removeFromParent()}cur='bp';goTo('bp',true);tick(1);rehearse();
  $('#lbar').style.width='100%';await title();$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),450);requestAnimationFrame(frame)})();
 async function tw0(){await new Promise(r=>setTimeout(r,20))}
-if(location.hostname==='127.0.0.1')Object.assign(window,{__G:G,__ST:ST,__E:E,__S:()=>S,__D:D,__g:()=>g,__goTo:goTo,__serve:serve,__step:step,__start:(ev=null)=>startDay(ev,D.goals(),D.missions()),__spawn:spawn,__cur:()=>cur,__H:H,__rig:rig,__pause:b=>paused=b,__shop:shop,__end:endDay,__fever:fever,__heat:heat,__lesson:lesson,__party:party,__banner:banner,__prize:prize,__coins:coins,__title:title,__enter:enter,__Dio:Dio,__keep:keepDay,__leave:leave,__begin:begin,__book:book,__Person:Person,__W:W,__news:news,__dnews:dnews,__anews:anews,__crew:crew,__promise:promise,__turn:newSeason,__feast:feast,__season:season,__endless:endless,__say:say,__accept:accept,__uncard:uncard,__moving:moving,__openYard:openYard,__ynews:ynews,__openAttic:openAttic,__fnews:fnews,__goUp:goUp,__goDown:goDown,__view:view,__shot:shotTo,__setPlace:setPlace,__loadShop:async()=>{await loadShop();shopStations()},__NPC:NPC,__V:V});
+if(location.hostname==='127.0.0.1')Object.assign(window,{__G:G,__warm:warmLeft,__warmStep:warmStep,__ST:ST,__E:E,__S:()=>S,__D:D,__g:()=>g,__goTo:goTo,__serve:serve,__step:step,__start:(ev=null)=>startDay(ev,D.goals(),D.missions()),__spawn:spawn,__cur:()=>cur,__H:H,__rig:rig,__pause:b=>paused=b,__shop:shop,__end:endDay,__fever:fever,__heat:heat,__lesson:lesson,__party:party,__banner:banner,__prize:prize,__coins:coins,__title:title,__enter:enter,__Dio:Dio,__keep:keepDay,__leave:leave,__begin:begin,__book:book,__Person:Person,__W:W,__news:news,__dnews:dnews,__anews:anews,__crew:crew,__promise:promise,__turn:newSeason,__feast:feast,__season:season,__endless:endless,__say:say,__accept:accept,__uncard:uncard,__moving:moving,__openYard:openYard,__ynews:ynews,__openAttic:openAttic,__fnews:fnews,__goUp:goUp,__goDown:goDown,__view:view,__shot:shotTo,__setPlace:setPlace,__loadShop:async()=>{await loadShop();shopStations()},__NPC:NPC,__V:V});

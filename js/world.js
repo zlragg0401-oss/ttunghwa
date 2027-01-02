@@ -1,5 +1,5 @@
 // everything that is only looked at: shop shell, street picture, snow, traffic, decorations
-import {loadGuests,dressGuests} from './guest.js';
+import {loadGuests,dressGuests,guestFor} from './guest.js';
 import {PAL,THREE,E,B,V,glb,tex,env,baked,canvasTex,clone,shadows,rr,R,lerp,clamp,img} from './engine.js';
 import {S,STY,NPC,crowd} from './data.js';
 import {Person,stranger} from './people.js';
@@ -152,6 +152,8 @@ export function setCar(c,k,col){const T=CARS[k],o=c.o;o.clear();c.r=T.r;c.wh=[];
  const q=E.M.carlit||(E.M.carlit=[new THREE.SpriteMaterial({map:E.soft,color:'#ffe2a0',transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false}),new THREE.MeshBasicMaterial({map:E.soft,color:'#ffcf86',transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false}),new THREE.MeshBasicMaterial({map:E.soft,color:'#0a0a18',transparent:true,opacity:.75,depthWrite:false})]);
  for(const s of[-1,1]){const h=new THREE.Sprite(q[0]);h.scale.setScalar(.75);h.position.copy(B(T.f+.06,s*(T.ly||T.w-.25),T.lz||.68));o.add(h)}
  const pl=PL1,fl=(m,x,w,d,y)=>{const e=new THREE.Mesh(pl,m);e.rotation.x=-Math.PI/2;e.scale.set(w,d,1);e.position.set(x,y,0);e.renderOrder=1;o.add(e)};fl(q[2],0,T.f*2.7,T.w*3.2,.012);fl(q[1],T.f+1.5,3.6,2.1,.016)}
+// one of every car, for the rehearsal behind the loading picture
+export function everyCar(to){const c={};for(const k of new Set(LANE)){const o=c.o=new THREE.Group();setCar(c,k);to.add(o)}const d=NPC.find(n=>!n.nd&&guestFor(n,S.sn));if(d)for(const k of['bike','moto']){const b={o:new THREE.Group(),w:d};setBike(b,k);to.add(b.o);b.p.dispose()}}
 // ---- two wheels: a bicycle on the way home from the shops, a scooter with somebody's dinner. They keep to the near kerb
 const TWO={bike:{r:.33,ax:[-.52,.52],v:[1.7,2.2],y:.36,c:['#2f8f86','#c9554a','#e0a93a','#5b7fb8']},moto:{r:.24,ax:[-.60,.56],v:[3.0,3.8],y:.20,c:['#e8b23a','#4aa79a','#d9604a']}};
 const seen=()=>[...(W.busy?.()||[]),...W.walk.map(w=>w.d.n)];
