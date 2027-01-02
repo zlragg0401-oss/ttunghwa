@@ -65,8 +65,8 @@ function luck(p){if(!has('gold')||g.tut)return 0;S.gp=(S.gp||0)+1;const first=!S
 function heat(x){if(!g||g.tut||g.fev>0||!has('fever'))return;const was=g.fv||0;g.fv=Math.min(1,was+x);if(g.fv>=1&&was<1){snd('star',.7,1.15);if(!S.seen.fever)G.say('불꽃이 가득 찼어요. 눌러 보세요!')}}
 function fever(){if(!g||paused||!(g.fv>=1)||g.fev>0)return;S.seen.fever=1;g.fv=0;g.fev=g.fmx=D.FEVT();E.hot=1.9;beat(1.12);document.body.classList.add('hot');banner('피버 타임!','음식값 1.5배, 더 빨리 익어요','fever');snd('star',1);snd('kaching',.5,1.3);for(const x of[-.7,-.25,.25,.7])spark(rig.p.clone().add(V(Math.sin(rig.yaw)*-1.1+Math.cos(rig.yaw)*x,-.35,-Math.cos(rig.yaw)*1.1-Math.sin(rig.yaw)*x)),14,[1,.7,.25]);feverUI()}
 function cool(){if(g)g.fev=0;E.hot=1;beat(1);document.body.classList.remove('hot')}
-function feverUI(){const e=$('#fev'),on_=g&&has('fever')&&!g.tut;if(e.hidden!==!on_)e.hidden=!on_;document.body.classList.toggle('fv',!!on_);if(!on_)return;const f=g.fev>0,v=f?g.fev/g.fmx:g.fv||0;e.style.setProperty('--p',Math.round(v*100)+'%');e.classList.toggle('full',!f&&v>=1);e.classList.toggle('on',f)}
-{const b=el('button','','<img src="a/ic/fire.webp" alt=""><b>눌러요!</b>');b.id='fev';b.hidden=true;b.setAttribute('aria-label','피버 타임');b.onclick=()=>{unlock();if(g&&!paused&&!(g.fv>=1)&&!(g.fev>0))G.say('빠르게 대접하면 불꽃이 차요');fever()};$('#hud').append(b);const h=el('div');h.id='heat';$('#hud').prepend(h)}
+function feverUI(){const e=$('#fev'),on_=g&&has('fever')&&!g.tut;if(e.hidden!==!on_)e.hidden=!on_;document.body.classList.toggle('fv',!!on_);if(!on_)return;const f=g.fev>0,v=f?g.fev/g.fmx:g.fv||0;e.style.setProperty('--p',Math.floor(v*100)+'%');e.classList.toggle('full',!f&&v>=1);e.classList.toggle('on',f)}
+{const b=el('button','','<img src="a/ic/fire.webp" alt=""><b>눌러요!</b>');b.id='fev';b.hidden=true;b.setAttribute('aria-label','피버 타임');const go=()=>{unlock();if(!g||paused)return;if(!(g.fv>=1)&&!(g.fev>0))G.say('빠르게 대접하면 불꽃이 차요');fever()};/* lit as the finger lands: a click never comes when the finger slides or another one is on the glass */b.onpointerdown=e=>{e.stopPropagation();if(!e.button)go()};b.onclick=e=>{if(!e.detail)go()};$('#hud').append(b);const h=el('div');h.id='heat';$('#hud').prepend(h)}
 // a line across the middle of the screen
 function banner(t,d,c=''){if(g)g.bn=E.t+1.9;const e=$('#big');$('#hour').classList.remove('on');e.innerHTML=`<h2>${t}</h2>${d?`<span>${d}</span>`:''}`;e.className='';void e.offsetWidth;e.className='on ban '+c}
 // coins fly from where the money was made to the purse, a few more for a larger sum
@@ -121,7 +121,7 @@ function updLift(dt){if(!W.f2)return;for(const c of g?g.cs:[])if(c.p)c.p.o.visib
 const upv=()=>NARROW()?[B(0,-1.9,UP+2.15),B(0,4.6,UP+.75)]:[B(0,-1.0,UP+1.95),B(0,4.6,UP+.90)];
 async function goUp(){if(!W.f2||W.upv||paused||LF.go)return;LF.go=1;G.pick(null);snd('clank',.3,1.3);await shotTo(B(LX(),.75,2.3),B(LX(),2.6,3.1),.35);LF.go=0;if(paused||!g||W.scene)return;atticView(true);H.L.show(false);H.R.show(false);document.body.classList.add('upv');const v=upv();await shotTo(v[0].clone().add(V(0,-.9,0)),v[1]);shotTo(...v,.55)}
 function goDown(q){if(!W.upv)return;atticView(false);document.body.classList.remove('upv');if(!q){snd('clank',.3,1.1);goTo(cur,true);tools()}}
-{const b=el('button','btn','내려가기');b.id='dn';b.onclick=()=>{unlock();if(!paused)goDown()};$('#hud').append(b)}
+{const b=el('button','btn','내려가기');b.id='dn';b.onpointerdown=e=>{e.stopPropagation();if(e.button)return;unlock();if(!paused)goDown()};b.onclick=e=>{unlock();if(!e.detail&&!paused)goDown()};$('#hud').append(b)}
 function updHall(c,i,dt){const p=c.p,o=p.o,s=SEAT[c.slot];p.update(dt);
  if(c.st==='in'){c.way||=way(c);if(follow(p,c.way,dt,1.9)){p.walk=0;c.st='wait';if(s){p.sit=1;if(s.up)o.position.y=UP-.40;c.face=s.s>0?-Math.PI/2:Math.PI/2}else c.face=0;slip(c);c.el.style.opacity=1;snd('doorbell',.35);greet(c);if(c.critic)float('맛 평론가가 왔어요!',o.position.clone().add(V(0,1.8,0)),'ok')}}
  else if(c.st==='wait'){o.rotation.y=turnTo(o.rotation.y,c.face,dt*8);patience(c,dt)}
@@ -173,8 +173,8 @@ function offers(dt){if(!D.dlvOn())return;const f=g.off;if(f){f.t-=dt;const u=$('
  if(g.cardT>0&&(g.cardT-=dt)<=0)uncard();if((g.end?g.over||g.t<60+g.dn*140:g.dn>=g.r.dlv.length||g.t<g.r.len*g.r.dlv[g.dn])||g.cardT>0||g.cs.some(c=>c.dl||c.ni===TH))return;
  if(g.t>g.r.len-38){g.dn=99;return}if(g.cs.filter(c=>c.st==='wait').length>=g.r.max)return;
  g.dn++;const q=D.genDelivery(g.ev),w=D.WHERE[R()*D.WHERE.length|0];g.off={q,w,t:15,max:15};ring_();
- card(`<div class="nm"><b>뚕배달</b><em>새 주문</em></div><p>${w} · ${won(D.value(q,g.ev))}원</p><div class="it">${Object.entries(q).map(([k,n])=>`<span>${pic(k)}${n}</span>`).join('')}</div><div class="pt"><u></u></div><div class="r"><button class="btn w s" id="dno">다음에</button><button class="btn s" id="dok">받기</button></div>`);
- $('#dok').onclick=()=>{unlock();if(!paused)accept()};$('#dno').onclick=()=>{if(paused)return;g.off=null;uncard();snd('rustle',.4)}}
+ card(`<div class="nm"><b>뚕배달</b><em>새 주문</em></div><p><span>${w} · </span>${won(D.value(q,g.ev))}원</p><div class="it">${Object.entries(q).map(([k,n])=>`<span>${pic(k)}${n}</span>`).join('')}</div><div class="pt"><u></u></div><div class="r"><button class="btn w s" id="dno">다음에</button><button class="btn s" id="dok">받기</button></div>`);
+ /* the card slides in where somebody may be tapping: it takes no answer in its first moments */const t0=performance.now(),q_=(s,f)=>quick($(s),()=>{if(window.__test||performance.now()-t0>380)f()});q_('#dok',accept);q_('#dno',()=>{if(!g?.off)return;g.off=null;uncard();snd('rustle',.4)})}
 // one order: ph 0 food goes into the open bag on the worktop, 1 bag is closed, 2 bag stands on the ledge. The rider comes when eta is over and waits if the bag is not there yet
 const PKS=()=>NARROW()?.85:1,PACK=()=>NARROW()?B(-.33,.45,.905):B(-.70,.64,.905);
 function accept(){const f=g&&g.off;if(!f)return;g.off=null;uncard();snd('kaching',.35,1.3);const c={dl:1,ni:TH,n:{n:'배달'},slot:-9,q:f.q,to:f.w,got:{},qs:[],st:'wait',ph:0,r:0,eta:g.r.eta,late:0,t:1,max:1,puff:.3};c.bag=openBag();c.bag.position.copy(PACK());c.bag.rotation.y=.16;E.scene.add(c.bag);
