@@ -24,30 +24,30 @@ export const ING={
 export const IK=Object.keys(ING);
 export const FREE={stock:{n:'육수'},ketch:{n:'케첩'}};
 export const SHOP=[
- {id:'mold',t:'k',ic:'bp',name:'잘 달궈진 무쇠틀',desc:'붕어빵이 25% 빨리 구워져요',price:20000},
- {id:'panbig',t:'k',ic:'tb',name:'깊은 떡볶이 판',desc:'한 번 끓이면 6접시가 나와요 (지금 4접시)',price:30000,nd:'tb'},
- {id:'fire',t:'k',ic:'t1',name:'센 불 철판',desc:'토스트와 떡볶이가 25% 빨리 익어요',price:35000,nd:'tb'},
- {id:'oil',t:'k',ic:'fry',name:'새 튀김 기름',desc:'튀김이 25% 빨리, 한 바구니에 6개까지',price:28000,nd:'km'},
- {id:'knife',t:'k',ic:'knife',name:'잘 드는 칼',desc:'순대를 세 번만 썰면 돼요 (지금 다섯 번)',price:15000,nd:'sd'},
- {id:'timer',t:'k',ic:'timer',name:'주방 타이머',desc:'딱 좋은 초록 시간이 1.6배 길어져요',price:25000},
- {id:'fridge',t:'k',ic:'fridge',name:'업소용 냉장고',desc:'재료를 두 배까지 쌓아 둘 수 있어요',price:30000},
- {id:'lantern',t:'s',ic:'lantern',name:'분식 등불',desc:'처마에 등불이 걸려요. 손님이 25% 더 기다려요',price:28000},
- {id:'radio',t:'s',ic:'radio',name:'빨간 라디오',desc:'선반에 라디오를 놓아요. 손님이 15% 더 기다려요',price:22000},
- {id:'cat',t:'s',ic:'cat',name:'복고양이',desc:'선반 위에서 손을 흔들어요. 팁이 10% 늘어요',price:18000},
- {id:'plant',t:'s',ic:'plant',name:'초록 화분',desc:'가게가 화사해져요. 팁이 10% 늘어요',price:12000},
- {id:'board',t:'s',ic:'bag',name:'골목 입소문',desc:'손님이 15% 더 자주 와요',price:35000,day:3},
- {id:'card',t:'b',ic:'card',name:'카드 단말기',desc:'계산이 빨라져 팁이 10% 늘어요',price:20000},
- {id:'chili',t:'b',ic:'sauce',name:'비법 양념장',desc:'떡볶이와 순대를 700원 더 받아요',price:40000,nd:'tb'},
- {id:'bulk',t:'b',ic:'bread',name:'도매상 거래',desc:'모든 재료를 15% 싸게 사요',price:32000,day:3},
- {id:'phone',t:'b',ic:'bean',name:'아침 정기 배송',desc:'아침마다 재료를 기본량까지 채워 줘요 (재료값은 내요)',price:15000,day:3},
+ {id:'mold',t:'k',ic:'bp',name:'잘 달궈진 무쇠틀',desc:'붕어빵이 25% 빨리 구워져요',price:35000},
+ {id:'panbig',t:'k',ic:'tb',name:'깊은 떡볶이 판',desc:'한 번 끓이면 6접시가 나와요 (지금 4접시)',price:85000,nd:'tb'},
+ {id:'fire',t:'k',ic:'t1',name:'센 불 철판',desc:'토스트와 떡볶이가 25% 빨리 익어요',price:95000,nd:'tb'},
+ {id:'oil',t:'k',ic:'fry',name:'새 튀김 기름',desc:'튀김이 25% 빨리, 한 바구니에 6개까지',price:70000,nd:'km'},
+ {id:'knife',t:'k',ic:'knife',name:'잘 드는 칼',desc:'순대를 세 번만 썰면 돼요 (지금 다섯 번)',price:40000,nd:'sd'},
+ {id:'timer',t:'k',ic:'timer',name:'주방 타이머',desc:'딱 좋은 초록 시간이 1.6배 길어져요',price:60000},
+ {id:'fridge',t:'k',ic:'fridge',name:'업소용 냉장고',desc:'재료를 두 배까지 쌓아 둘 수 있어요',price:80000},
+ {id:'lantern',t:'s',ic:'lantern',name:'분식 등불',desc:'처마에 등불이 걸려요. 손님이 25% 더 기다려요',price:70000},
+ {id:'radio',t:'s',ic:'radio',name:'빨간 라디오',desc:'선반에 라디오를 놓아요. 손님이 15% 더 기다려요',price:45000},
+ {id:'cat',t:'s',ic:'cat',name:'복고양이',desc:'선반 위에서 손을 흔들어요. 팁이 10% 늘어요',price:30000},
+ {id:'plant',t:'s',ic:'plant',name:'초록 화분',desc:'가게가 화사해져요. 팁이 10% 늘어요',price:15000},
+ {id:'board',t:'s',ic:'bag',name:'골목 입소문',desc:'손님이 15% 더 자주 와요',price:110000,day:3},
+ {id:'card',t:'b',ic:'card',name:'카드 단말기',desc:'계산이 빨라져 팁이 10% 늘어요',price:50000},
+ {id:'chili',t:'b',ic:'sauce',name:'비법 양념장',desc:'떡볶이와 순대를 700원 더 받아요',price:130000,nd:'tb'},
+ {id:'bulk',t:'b',ic:'bread',name:'도매상 거래',desc:'모든 재료를 15% 싸게 사요',price:90000,day:3},
+ {id:'phone',t:'b',ic:'bean',name:'아침 정기 배송',desc:'아침마다 재료를 기본량까지 채워 줘요 (재료값은 내요)',price:25000,day:3},
 ];
 // things for the hanok shop
 // the deposit for the hanok shop. A shop that was already saving for it keeps the price it was told (S.dpt)
 export const depN=()=>S.dpt,MVDAY=10;
 export const HOME=[
- {id:'screen',ic:'screen',name:'꽃 병풍',desc:'창가에 병풍을 세워요. 팁이 10% 늘어요',price:60000},
- {id:'cheong',ic:'cheong',name:'청사초롱',desc:'홀에 초롱을 달아요. 손님이 10% 더 기다려요',price:45000},
- {id:'moon',ic:'moon',name:'달항아리',desc:'조리대 옆에 놓아요. 손님이 10% 더 자주 와요',price:52000}];
+ {id:'screen',ic:'screen',name:'꽃 병풍',desc:'창가에 병풍을 세워요. 팁이 10% 늘어요',price:150000},
+ {id:'cheong',ic:'cheong',name:'청사초롱',desc:'홀에 초롱을 달아요. 손님이 10% 더 기다려요',price:110000},
+ {id:'moon',ic:'moon',name:'달항아리',desc:'조리대 옆에 놓아요. 손님이 10% 더 자주 와요',price:130000}];
 export const STY={w:{n:'벽지',l:[{n:'하얀 한지',c:'#f7efdd',p:0},{n:'쪽빛 구름',c:'#9db9d2',p:18000},{n:'쑥색 대나무',c:'#b9cba6',p:18000},{n:'살구 매화',c:'#f6cdb0',p:18000}]},
  t:{n:'테이블',l:[{n:'참나무',c:'#c98d55',p:0},{n:'밝은 소나무',c:'#ecc78f',p:24000},{n:'검은 자개',c:'#33262a',p:36000}]},
  c:{n:'방석',l:[{n:'빨강',c:'#b8433a',p:0},{n:'남색',c:'#3a5688',p:9000},{n:'노랑',c:'#e8b03c',p:9000},{n:'연두',c:'#8fb45e',p:9000}]}};
@@ -269,7 +269,9 @@ const HEV=[null,'school','critic','snow','fest',null];
 export const hourEv=h=>HEV[h%6];
 export const hourN=h=>{const t=(17+h)%24,n=(t+11)%12+1;return(!t?'밤 ':t<5?'새벽 ':t<11?'아침 ':t<17?'낮 ':t<20?'저녁 ':'밤 ')+n+'시'};
 // after the fifth hour (sooner while there are few dishes) it goes on getting harder without a floor, so that even a skilled run ends in one sitting
-export function hourRules(h){const e=lv(),r=rules(),l=Math.max(0,h-Math.min(5,PK.filter(open).length)+(e?0:1.5));return{...r,len:1e9,gap:Math.max([6.2,5.6,4.2][e],[16.5,12.5,10.8][e]*Math.pow([.935,.935,.915][e],h))*Math.pow([.945,.955,.965][e],l)/(S.up.board?1.08:1),pat:r.pat*Math.max([.54,.5,.5][e],1.12*Math.pow([.972,.968,.953][e],h))*Math.pow([.87,.9,.93][e],l),max:Math.min((S.place?6:5)+yd(),([2.4,3,3][e]+h*[.42,.5,.5][e])|0)}}
+// with few dishes everything is quick to make, so the run has to tighten sooner, or one early run pays for the whole shop
+const FEW=1;
+export function hourRules(h){const e=lv(),r=rules(),n=PK.filter(open).length,l=Math.max(0,h-Math.min(5,n)+(e?0:1.5))*(1+FEW*Math.max(0,Math.min(1,(9-n)/7)));return{...r,len:1e9,gap:Math.max([6.2,5.6,4.2][e],[16.5,12.5,10.8][e]*Math.pow([.935,.935,.915][e],h))*Math.pow([.945,.955,.965][e],l)/(S.up.board?1.08:1),pat:r.pat*Math.max([.54,.5,.5][e],1.12*Math.pow([.972,.968,.953][e],h))*Math.pow([.87,.9,.93][e],l),max:Math.min((S.place?6:5)+yd(),([2.4,3,3][e]+h*[.42,.5,.5][e])|0)}}
 export const recKey=()=>S.ease;
 // ---- the lucky box after a day: three boxes with something in each, one may be opened
 export function boxes(){const b=Math.min(12000,1500+350*S.day),one=()=>{const r=R(),low=IK.filter(k=>openIng(k)&&used(k)&&inv(k)<cap(k)*.8);return r<.06?{t:'big',v:Math.round(b*7/1000)*1000}:r<.22?{t:'fever'}:r<.45&&low.length?{t:'stock',l:low}:{t:'coin',v:Math.round(b*(.7+R()*1.3)/100)*100}};return[one(),one(),one()]}
