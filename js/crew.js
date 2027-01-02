@@ -19,12 +19,14 @@ export const crew=()=>L;
 export function crewIn(){crewOut();if(!S.place)return;for(const r of alOn()){const w={r,hall:r==='hand',job:null,rest:1+Math.random()*2};if(w.hall){const p=w.p=new Person(CREW);p.o.position.copy(B(...HALL,0));E.scene.add(p.o)}else w.at=at(r);L.push(w)}}
 export function crewOut(){for(const w of L){w.p?.dispose();lift(w)}L=[]}
 const making=k=>L.reduce((a,w)=>a+(w.job&&w.job.k===k?w.job.n:0),0);
-const lack=k=>Object.entries(JOB[k][0]).find(([i,n])=>!(i in FREE)&&inv(i)<n);
-function pick(w){let b=null,v=0;for(const k of MENU[w.r]){if(!onb(k))continue;const d=G.wants(k)-G.have(k)-making(k);if(d>v){if(lack(k)){w.out=k;continue}v=d;b=k}}
- if(!b&&!w.out){const l=MENU[w.r].filter(k=>onb(k)&&!lack(k)&&G.have(k)+making(k)<(JOB[k][1]>3?1:2));b=l[Math.random()*l.length|0]||null}return b}   // nothing on order: a few to have ready
+// how many can be made from what is left: a round that takes one piece for each dish also goes ahead with fewer
+const miss=k=>Object.entries(JOB[k][0]).find(([i,n])=>!(i in FREE)&&inv(i)<(JOB[k][1]===n?1:n))?.[0];
+const room=k=>{const[u,n]=JOB[k];return miss(k)?0:Math.min(n,...Object.entries(u).filter(([i,q])=>q===n&&!(i in FREE)).map(([i])=>inv(i)))};
+function pick(w){let b=null,v=0;const on=MENU[w.r].filter(onb);w.off=!on.length;for(const k of on){const d=G.wants(k)-G.have(k)-making(k);if(d>v){if(miss(k)){w.out=miss(k);continue}v=d;b=k}}
+ if(!b){const l=on.filter(k=>!miss(k)&&G.have(k)+making(k)<(JOB[k][1]>3?1:2));b=l[Math.random()*l.length|0]||null;if(!b&&on.length&&on.every(miss))w.out=miss(on[0])}return b}   // nothing on order: a few to have ready
 export function crewUp(dt,o){for(const w of L){const lv=(S.al[w.r]||1)-1;if(w.hall){w.p.update(dt);hall(w,dt,lv,o);continue}
  const from=w.at;
- if(!w.job){if((w.rest-=dt)<=0){w.rest=.6;w.out=null;const k=pick(w);if(k){for(const[i,n]of Object.entries(JOB[k][0]))o.use(i,n);w.job={k,n:JOB[k][1],t:0,T:JOB[k][2]*FAST[lv]};lay(w,k,w.job.n)}else if(w.out&&!w.told){w.told=1;o.float('재료가 떨어졌어요',from.clone().add(V(0,.3,0)),'ok')}}if(w.fin>0)w.fin-=dt;continue}
+ if(!w.job){if((w.rest-=dt)<=0){w.rest=.6;w.out=null;const k=pick(w);if(k){const m=room(k);for(const[i,n]of Object.entries(JOB[k][0]))o.use(i,n===JOB[k][1]?m:n);w.job={k,n:m,t:0,T:JOB[k][2]*FAST[lv]};lay(w,k,w.job.n)}else if(w.out&&!w.told){w.told=1;o.say(`${ALBA[w.r].n.replace('담당','알바생')}: ${ING[w.out].n} 재료가 없어요`)}else if(w.off&&!w.told){w.told=1;o.say(`메뉴판에 ${ALBA[w.r].n.replace(' 담당','')} 메뉴가 없어서 ${ALBA[w.r].n.replace('담당','알바생')}이 쉬고 있어요`)}}if(w.fin>0)w.fin-=dt;continue}
  const j=w.job;j.t+=dt;if(w.fin>0)w.fin-=dt;if(Math.random()<dt*4)steam(from.clone().add(V((Math.random()-.5)*.2,.05,(Math.random()-.5)*.1)),.12,.16);if(w.o){const n=w.o.children.filter(m=>m.food);n.forEach((m,i)=>{const q=Math.min(1,Math.max(0,j.t/j.T*n.length-i));m.scale.setScalar(m.sz*(.01+.99*(1-(1-q)**2)))})}
  if(j.t>=j.T){for(let i=0;i<j.n;i++)G.add(j.k,0,from.clone().add(V((i-(j.n-1)/2)*.09,.02,0)));lift(w);w.made=(w.made||0)+j.n;w.fin=1.8;w.last=j;o.made(j.n);if(o.cur===w.r)o.float(`+${j.n}`,from.clone().add(V(0,.16,0)),'good');w.job=null;w.told=0;w.rest=.8}}}
 const full=c=>c.st==='wait'&&!c.dl&&!c.tale_&&Object.entries(c.q).every(([k,n])=>(c.got[k]||0)+G.have(k)>=n);
