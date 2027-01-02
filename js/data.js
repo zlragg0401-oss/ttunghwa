@@ -42,7 +42,8 @@ export const SHOP=[
  {id:'phone',t:'b',ic:'bean',name:'아침 정기 배송',desc:'아침마다 재료를 기본량까지 채워 줘요 (재료값은 내요)',price:15000,day:3},
 ];
 // things for the hanok shop
-export const DEP=250000;
+// the deposit for the hanok shop. A shop that was already saving for it keeps the price it was told (S.dpt)
+export const depN=()=>S.dpt,MVDAY=10;
 export const HOME=[
  {id:'screen',ic:'screen',name:'꽃 병풍',desc:'창가에 병풍을 세워요. 팁이 10% 늘어요',price:60000},
  {id:'cheong',ic:'cheong',name:'청사초롱',desc:'홀에 초롱을 달아요. 손님이 10% 더 기다려요',price:45000},
@@ -178,7 +179,7 @@ export const EV={
  fest:{get n(){return by(['골목 눈꽃 축제','골목 벚꽃 축제','여름밤 야시장','골목 가을 잔치'])},get h(){return by(['눈꽃 축제','벚꽃 축제','여름밤 야시장','가을 잔치'])},d:'손님이 많아지고, 모든 메뉴를 20% 더 받아요.'},
  critic:{n:'맛 평론가의 방문',h:'맛 평론가의 방문',d:'오늘 손님 중에 평론가가 있어요. 전부 완벽하게 내면 10,000원!'}};
 const KEY='ttunghwa-3d-v2';
-const fresh=()=>({v:2,day:1,money:5000,up:{},hearts:{},inv:{bpb:26,bean:21,em:21},long:1,met:{},cook:{},total:0,served:0,best:{},rep:0,place:0,mv:0,mvd:0,dep:0,sty:{w:0,t:0,c:0},own:{},dl:0,dlo:1,dr:[0,0],told:{},mem:{},prd:{},pr:{},tm:0,tune:0,photo:'',off:{},star:'',sets:[],bd:0,rec:{},pd:0,pend:0,pendr:0,sn:0,sd:0,sc:0,sv:0,sday:0,sea:{},mid:null,al:{},alo:{},alb:0,yd:0,yn:0,f2:0,fn:0,fd:0,fpic:'',ease:'norm',un:{},gp:0,bx:0,fvs:0,seen:{},snd:{m:1,s:1},gfx:0});
+const fresh=()=>({v:2,day:1,money:5000,up:{},hearts:{},inv:{bpb:26,bean:21,em:21},long:1,met:{},cook:{},total:0,served:0,best:{},rep:0,place:0,mv:0,mvd:0,dep:0,dpt:500000,sty:{w:0,t:0,c:0},own:{},dl:0,dlo:1,dr:[0,0],told:{},mem:{},prd:{},pr:{},tm:0,tune:0,photo:'',off:{},star:'',sets:[],bd:0,rec:{},pd:0,pend:0,pendr:0,sn:0,sd:0,sc:0,sv:0,sday:0,sea:{},mid:null,al:{},alo:{},alb:0,yd:0,yn:0,f2:0,fn:0,fd:0,fpic:'',ease:'norm',un:{},gp:0,bx:0,fvs:0,seen:{},snd:{m:1,s:1},gfx:0});
 // ---- one new thing at a time. Dishes come every fifth day, a new kind of fun on days in between. [what, the first day it may come]
 export const GROW=[['tb',5],['t1',10],['km',15],['sd',20],['bc',25],['t2',30],['sq',35],['tc',40]],GROWF=[['fever',2],['run',4],['gold',6],['box',8]];
 export const FUN={fever:{n:'피버 타임',ic:'fire',d:'빠르게 대접해서 불꽃을 채워요. 가득 차면 눌러 보세요!'},run:{n:'끝없이 영업',ic:'bp',d:'손님을 세 번 놓칠 때까지 계속돼요.'},gold:{n:'황금 음식',ic:'gold',d:'딱 좋게 만들면 가끔 금빛으로 나와요. 값은 다섯 배를 더 받아요!'},box:{n:'행운 상자',ic:'luck',d:'장사를 마치면 상자 하나를 골라 열어요.'}};
@@ -199,7 +200,7 @@ export const saves=()=>[0,1,2].map(read);
 // go to another shop; sound and picture settings stay as they are on this device
 export function use(i){const k={snd:S.snd,gfx:S.gfx};seat(i);S=fresh();load();Object.assign(S,k);storeSet();return S}
 export function wipe(i){try{localStorage.removeItem(SL_(i))}catch(e){}}
-export function load(){try{const s=JSON.parse(localStorage.getItem(SL_(slot)));if(s&&s.day){mig(s);if(!s.long){for(const k in s.inv)s.inv[k]=Math.ceil(s.inv[k]*1.3);s.long=1}if(s.sn==null&&s.day>5)s.sd=SLEN-2;S=Object.assign(fresh(),s);if(S.pend&&!S.mid){S.rep+=S.pendr||0;pass(S.pend)}}}catch(e){}return S}
+export function load(){try{const s=JSON.parse(localStorage.getItem(SL_(slot)));if(s&&s.day){mig(s);if(s.mv===1&&!s.dpt)s.dpt=250000;if(!s.long){for(const k in s.inv)s.inv[k]=Math.ceil(s.inv[k]*1.3);s.long=1}if(s.sn==null&&s.day>5)s.sd=SLEN-2;S=Object.assign(fresh(),s);if(S.pend&&!S.mid){S.rep+=S.pendr||0;pass(S.pend)}}}catch(e){}return S}
 // n days go by. pd is the day before, so that dishes from every day in between count as new
 export function pass(n){S.pd=S.day;S.day+=n;S.pend=S.pendr=0;S.sd+=n;const turn=S.sd>=SLEN;grow(turn);if(turn){S.sn=(S.sn+1)%4;S.sd=0;S.sc++;S.sday=S.day;S.inv.sea=ING.sea.base}}
 export const runDays=(t,served)=>served<5?0:Math.min(4,1+(t/240|0));
@@ -251,14 +252,14 @@ export const YDP=1500000,F2P=3000000;const yd=()=>S.place&&S.yd?S.f2?2:1:0;
 export function rules(){const e=lv(),k=Math.min(1,(S.day-1)/9),u=S.up;
  return {len:[200,200,225][e],pat:[135,95,68][e]*(u.lantern?1.25:1)*(u.radio?1.15:1)*(S.place?1.12:1)*(S.place&&u.cheong?1.1:1),gap:([19,15,11][e]-[5,4.5,4][e]*k)/(u.board?1.15:1)/(S.place&&e<2?1.12:1)/(S.place&&u.moon?1.1:1)/[1,1.12,1.22][yd()],max:Math.min(e?5:4,Math.round([1.6,2.4,3][e]+k*[1.8,2.2,2.2][e]))+(S.place&&e>1?1:0)+yd(),dlv:[.12,.38,.62],eta:[120,95,75][e],late:[150,120,95][e],tip:1+.1*['cat','plant','card',...(S.place?['screen']:[])].filter(x=>u[x]).length+.05*lvl()}}
 // how many guests bring a lost fish back, how long the green time is, how long a fever lasts
-export const BACKN=()=>E3([15,20,20]),GREENX=()=>E3([1.5,1,1]),FEVT=()=>E3([18,15,12]);
+export const BACKN=()=>20,GREENX=()=>E3([1.5,1,1]),FEVT=()=>E3([18,15,12]);
 // ---- open until three guests have left hungry. One hour in the shop lasts HOUR seconds, the last of them quiet
-export const HOUR=95,CALM=17;
+export const HOUR=75,CALM=13;
 const HEV=[null,'school','critic','snow','fest',null];
 export const hourEv=h=>HEV[h%6];
 export const hourN=h=>{const t=(17+h)%24,n=(t+11)%12+1;return(!t?'밤 ':t<5?'새벽 ':t<11?'아침 ':t<17?'낮 ':t<20?'저녁 ':'밤 ')+n+'시'};
-// after the eighth hour (sooner while there are few dishes) it goes on getting harder without a floor, so that even a skilled run ends in one sitting
-export function hourRules(h){const e=lv(),r=rules(),l=Math.max(0,h-Math.min(8,3+PK.filter(open).length));return{...r,len:1e9,gap:Math.max([6.6,5.6,4.2][e],[16.5,12.5,10.8][e]*Math.pow([.942,.935,.915][e],h))*Math.pow(.965,l)/(S.up.board?1.08:1),pat:r.pat*Math.max([.54,.5,.5][e],1.12*Math.pow([.972,.968,.953][e],h))*Math.pow(.935,l),max:Math.min((S.place?6:5)+yd(),([2.4,3,3][e]+h*[.42,.5,.5][e])|0)}}
+// after the fifth hour (sooner while there are few dishes) it goes on getting harder without a floor, so that even a skilled run ends in one sitting
+export function hourRules(h){const e=lv(),r=rules(),l=Math.max(0,h-Math.min(5,PK.filter(open).length)+(e?0:1.5));return{...r,len:1e9,gap:Math.max([6.2,5.6,4.2][e],[16.5,12.5,10.8][e]*Math.pow([.935,.935,.915][e],h))*Math.pow([.945,.955,.965][e],l)/(S.up.board?1.08:1),pat:r.pat*Math.max([.54,.5,.5][e],1.12*Math.pow([.972,.968,.953][e],h))*Math.pow([.87,.9,.93][e],l),max:Math.min((S.place?6:5)+yd(),([2.4,3,3][e]+h*[.42,.5,.5][e])|0)}}
 export const recKey=()=>S.ease;
 // ---- the lucky box after a day: three boxes with something in each, one may be opened
 export function boxes(){const b=Math.min(12000,1500+350*S.day),one=()=>{const r=R(),low=IK.filter(k=>openIng(k)&&used(k)&&inv(k)<cap(k)*.8);return r<.06?{t:'big',v:Math.round(b*7/1000)*1000}:r<.22?{t:'fever'}:r<.45&&low.length?{t:'stock',l:low}:{t:'coin',v:Math.round(b*(.7+R()*1.3)/100)*100}};return[one(),one(),one()]}
