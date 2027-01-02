@@ -160,7 +160,7 @@ const TH=NPC.findIndex(n=>n.n==='태호 씨'),RX=()=>NARROW()?-.46:-.98,BAGP=()=
 const stars_=n=>`<span class="sr" aria-label="별 ${n}개">${'<i></i>'.repeat(n)}${'<i class="no"></i>'.repeat(5-n)}</span>`;
 function card(html,cls=''){const e=$('#dlc');e.className='on '+cls;e.innerHTML=html}
 const uncard=()=>{$('#dlc').className=''};
-const ring_=()=>{snd('combo',.55,1.25);setTimeout(()=>snd('combo',.55,1.6),150);setTimeout(()=>snd('doorbell',.4,1.35),320)};
+const ring_=()=>{snd('dlv',.7);buzz([60,50,60])};
 function offers(dt){if(!D.dlvOn())return;const f=g.off;if(f){f.t-=dt;const u=$('#dlc .pt u');if(u)u.style.width=clamp(f.t/f.max)*100+'%';if(f.t<=0){g.off=null;uncard()}return}
  if(g.cardT>0&&(g.cardT-=dt)<=0)uncard();if((g.end?g.over||g.t<60+g.dn*140:g.dn>=g.r.dlv.length||g.t<g.r.len*g.r.dlv[g.dn])||g.cardT>0||g.cs.some(c=>c.dl||c.ni===TH))return;
  if(g.t>g.r.len-38){g.dn=99;return}if(g.cs.filter(c=>c.st==='wait').length>=g.r.max)return;
