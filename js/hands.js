@@ -1,6 +1,6 @@
 // first-person hands. The fist holds a handle that runs along its x axis; the forearm always points back to the shoulder.
 import {THREE,E,V,clone,tw,clamp,shadows,geo} from './engine.js';
-const TIP={ladle:[-.315,-.025,0],spat:[-.285,-.045,0],tongs:[-.21,0,0],knife:[-.16,-.03,0],bottle:[0,-.10,0],kettle:[-.15,-.08,0],none:[-.08,0,0]};
+export const TIP={ladle:[-.315,-.025,0],spat:[-.285,-.045,0],tongs:[-.21,0,0],knife:[-.16,-.03,0],bottle:[0,-.10,0],kettle:[-.15,-.08,0],none:[-.08,0,0]};
 class Hand{
  constructor(side){this.side=side;const r=this.root=new THREE.Group();E.cam.add(r);this.fist=new THREE.Group();r.add(this.fist);this.arm=new THREE.Group();r.add(this.arm);
   const f=clone('x_fist'),a=clone('x_arm');this.fist.add(f);this.arm.add(a);if(side<0)this.fist.scale.x=-1;
