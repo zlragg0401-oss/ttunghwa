@@ -26,9 +26,11 @@ function tubs(big,to){const v=V(),had=TUBS.map(t=>t[4].map(()=>0));
   if(keep.length<ix.count)o.geometry.setIndex(keep)}
  const m4=new THREE.Matrix4();TUBS.forEach(([w,d,h,z,l],a)=>{const on=l.filter((_,b)=>had[a][b]);if(!on.length)return;const g=tub(w,d,h,on.length);on.forEach(([x,y],i)=>g.children.forEach(c=>c.setMatrixAt(i,m4.setPosition(x,z,-y))));to.add(g)})}
 const STREET=['a/street.webp','a/street1.webp','a/street2.webp','a/street3.webp'];
+// the alley as far as it has been done up. Should such a picture be missing, the plain one of the season stands in
+const street_=n=>S.place&&S.ay?tex(`a/al${n}_${S.ay}.webp`).catch(e=>{console.warn(e);return tex(STREET[n])}):tex(STREET[n]);
 export async function loadWorld(on){
  let n=0;const st=p=>p.then(x=>{on(++n/9);return x});
- const [s,d,p,lm,sky]=await Promise.all([st(glb('a/static.json')),st(glb('a/dyn.json')),st(glb('a/people.json')),st(tex('a/lm.webp',false)),st(tex(STREET[S.sn])),st(env('a/env.png')),st(fonts()),st(glb('a/cars.json')).then(parts),glb('a/bikes.json').then(parts),st(loadGuests(S.sn,0,['알바',...crowd().slice(0,8)]))]);
+ const [s,d,p,lm,sky]=await Promise.all([st(glb('a/static.json')),st(glb('a/dyn.json')),st(glb('a/people.json')),st(tex('a/lm.webp',false)),st(street_(S.sn).then(t=>{W.ay=S.ay||0;return t})),st(env('a/env.png')),st(fonts()),st(glb('a/cars.json')).then(parts),glb('a/bikes.json').then(parts),st(loadGuests(S.sn,0,['알바',...crowd().slice(0,8)]))]);
  E.scene.add(W.out,W.stall);parts(d);parts(p);lm.flipY=false;lm.channel=1;lm.needsUpdate=true;
  for(const k in E.M){const m=E.M[k];if(!m.isMeshStandardMaterial)continue;m.envMapIntensity=.9;if(m.metalness>.6)m.envMapIntensity=1.25}
  lidFish();
@@ -80,8 +82,10 @@ const AIR=[()=>({t:E.soft,s:.055,s2:.085,v:1,o:.9,sw:.16}),
  ()=>({t:dot((g,w)=>{const q=g.createLinearGradient(0,2,0,62);q.addColorStop(0,'rgba(220,235,255,0)');q.addColorStop(.7,'rgba(220,235,255,.9)');q.addColorStop(1,'rgba(220,235,255,0)');g.strokeStyle=q;g.lineWidth=1.6;g.beginPath();g.moveTo(33,2);g.lineTo(31,62);g.stroke()}),fly:E.soft,s:.10,s2:.62,v:9,o:.8,sw:0,n:.07,n2:1}),
  ()=>({t:dot((g,w)=>{g.translate(w/2,w/2);g.rotate(-.7);g.fillStyle='#fff';g.beginPath();g.moveTo(-26,0);g.bezierCurveTo(-8,-22,14,-16,27,0);g.bezierCurveTo(14,16,-8,22,-26,0);g.fill();g.strokeStyle='rgba(120,60,10,.45)';g.lineWidth=2;g.beginPath();g.moveTo(-26,0);g.lineTo(25,0);g.stroke()}),s:.115,s2:.15,v:.75,o:1,sw:.5,n:.16,n2:.6,c:['#f2a227','#e0662a','#f7cc52','#c9482a']})];
 function air(){const p=W.air=AIR[W.sn](),g=W.snow.geometry,m=W.snow.material,N=g.attributes.position.count;let c=g.attributes.color;if(!c)g.setAttribute('color',c=new THREE.BufferAttribute(new Float32Array(N*3),3));const k=new THREE.Color;for(let i=0;i<N;i++){k.set(p.c?p.c[i%p.c.length]:'#ffffff');c.setXYZ(i,k.r,k.g,k.b)}c.needsUpdate=true;m.vertexColors=true;m.opacity=p.o;m.map=p.t;m.needsUpdate=true;W.hv=null}
+// the picture of one more step, fetched before the money is taken; on() lays it in
+export async function nextStreet(l){const t=await tex(`a/al${S.sn}_${l}.webp`);t.generateMipmaps=true;t.anisotropy=8;return{on(){const u=E.M.street.uniforms.m,o=u.value;u.value=t;o.dispose();W.ay=l}}}
 // bring the street, the air and the pictures behind the menus to the season of the save
-export async function season(){document.body.dataset.sn=S.sn;if(W.sn===S.sn)return;const n=S.sn,[t]=await Promise.all([tex(STREET[n]),dressGuests(n)]);t.generateMipmaps=true;t.anisotropy=8;const u=E.M.street.uniforms.m,o=u.value;u.value=t;o.dispose();W.sn=n;carLight();air();for(const w of W.walk)w.dispose();W.walk.length=0}
+export async function season(){document.body.dataset.sn=S.sn;const ay=S.ay||0,same=W.sn===S.sn;if(same&&W.ay===ay)return;const n=S.sn,[t]=await Promise.all([street_(n),same?0:dressGuests(n)]);t.generateMipmaps=true;t.anisotropy=8;const u=E.M.street.uniforms.m,o=u.value;u.value=t;o.dispose();W.ay=ay;if(same)return;W.sn=n;carLight();air();for(const w of W.walk)w.dispose();W.walk.length=0}
 // a clear line-drawn bungeoppang cast into the outside of every lid
 function lidFish(){const L=E.P.mup;let y=0;for(const m of[...L.children]){if(m.material.name==='k_ironf'){L.remove(m);continue}const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<.03&&p.getZ(i)>.07&&p.getZ(i)<.15)y=Math.max(y,p.getY(i))}
  const t=canvasTex(256,384,(g,w,h)=>{const fish=()=>{g.beginPath();g.moveTo(128,26);g.bezierCurveTo(196,52,214,150,190,214);g.bezierCurveTo(182,238,166,252,158,266);g.bezierCurveTo(182,282,212,312,216,350);g.bezierCurveTo(184,362,150,350,128,326);g.bezierCurveTo(106,350,72,362,40,350);g.bezierCurveTo(44,312,74,282,98,266);g.bezierCurveTo(90,252,74,238,66,214);g.bezierCurveTo(42,150,60,52,128,26);g.closePath()};

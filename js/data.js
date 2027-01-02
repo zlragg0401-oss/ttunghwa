@@ -179,7 +179,7 @@ export const EV={
  fest:{get n(){return by(['골목 눈꽃 축제','골목 벚꽃 축제','여름밤 야시장','골목 가을 잔치'])},get h(){return by(['눈꽃 축제','벚꽃 축제','여름밤 야시장','가을 잔치'])},d:'손님이 많아지고, 모든 메뉴를 20% 더 받아요.'},
  critic:{n:'맛 평론가의 방문',h:'맛 평론가의 방문',d:'오늘 손님 중에 평론가가 있어요. 전부 완벽하게 내면 10,000원!'}};
 const KEY='ttunghwa-3d-v2';
-const fresh=()=>({v:2,day:1,money:5000,up:{},hearts:{},inv:{bpb:26,bean:21,em:21},long:1,met:{},cook:{},total:0,served:0,best:{},rep:0,place:0,mv:0,mvd:0,dep:0,dpt:500000,sty:{w:0,t:0,c:0},own:{},dl:0,dlo:1,dr:[0,0],told:{},mem:{},prd:{},pr:{},tm:0,tune:0,photo:'',off:{},star:'',sets:[],bd:0,rec:{},pd:0,pend:0,pendr:0,sn:0,sd:0,sc:0,sv:0,sday:0,sea:{},mid:null,al:{},alo:{},alv:1,alb:0,yd:0,yn:0,f2:0,fn:0,fd:0,fpic:'',ease:'norm',un:{},gp:0,bx:0,fvs:0,seen:{},snd:{m:1,s:1},gfx:0});
+const fresh=()=>({v:2,day:1,money:5000,up:{},hearts:{},inv:{bpb:26,bean:21,em:21},long:1,met:{},cook:{},total:0,served:0,best:{},rep:0,place:0,mv:0,mvd:0,dep:0,dpt:500000,sty:{w:0,t:0,c:0},own:{},dl:0,dlo:1,dr:[0,0],told:{},mem:{},prd:{},pr:{},tm:0,tune:0,photo:'',off:{},star:'',sets:[],bd:0,rec:{},pd:0,pend:0,pendr:0,sn:0,sd:0,sc:0,sv:0,sday:0,sea:{},mid:null,al:{},alo:{},alv:1,alb:0,yd:0,yn:0,f2:0,fn:0,ay:0,an:0,fd:0,fpic:'',ease:'norm',un:{},gp:0,bx:0,fvs:0,seen:{},snd:{m:1,s:1},gfx:0});
 // ---- one new thing at a time. Dishes come every fifth day, a new kind of fun on days in between. [what, the first day it may come]
 export const GROW=[['tb',5],['t1',10],['km',15],['sd',20],['bc',25],['t2',30],['sq',35],['tc',40]],GROWF=[['fever',2],['run',4],['gold',6],['box',8]];
 export const FUN={fever:{n:'피버 타임',ic:'fire',d:'빠르게 대접해서 불꽃을 채워요. 가득 차면 눌러 보세요!'},run:{n:'끝없이 영업',ic:'bp',d:'손님을 세 번 놓칠 때까지 계속돼요.'},gold:{n:'황금 음식',ic:'gold',d:'딱 좋게 만들면 가끔 금빛으로 나와요. 값은 다섯 배를 더 받아요!'},box:{n:'행운 상자',ic:'luck',d:'장사를 마치면 상자 하나를 골라 열어요.'}};
@@ -248,9 +248,19 @@ export const crowd=()=>[...new Set([...Object.entries(S.hearts).filter(([i,h])=>
 export const lvl=()=>{let i=0;LV.forEach((l,j)=>{if(S.rep>=l[0])i=j});return i};
 export const fee=d=>d<3?0:Math.min(8000,1000+450*(d-3))+(S.place?4000:0);
 // tables out in the alley: what they cost, and whether they are there
-export const YDP=1500000,F2P=3000000;const yd=()=>S.place&&S.yd?S.f2?2:1:0;
+export const YDP=1500000,F2P=3000000;
+// the alley across the road, brought back to life in five steps. a: what the neighbour says before, b: after
+export const ALY=[
+ {n:'골목 불빛',p:1000000,d:'전구와 청사초롱을 달아 어두운 밤길을 밝혀요.',w:'건우 순경',a:'사장님, 밤이면 골목이 어두워서 늘 걱정이었어요. 불을 밝히면 다들 안심하고 다니겠는데요?',b:'골목이 이렇게 환하니까 순찰길이 꼭 산책길 같아요. 고맙습니다, 사장님!',go:'전구를 달고',c:'제가 스위치 켤게요. 하나, 둘, 셋!'},
+ {n:'꽃길',p:1500000,d:'화분과 덩굴 꽃, 쉬어 갈 벤치를 놓아요.',w:'미숙 이모',a:'꽃은 우리 집에 얼마든지 있어! 화분만 놓으면 골목을 꽃길로 만들어 줄게.',b:'지나가던 사람들이 다 멈춰 서서 사진을 찍어. 우리 골목이 이렇게 예뻤나?',go:'꽃을 심고',c:'짠, 다 심었어! 하나, 둘, 셋 하면 봐!'},
+ {n:'이웃 가게 새 단장',p:2500000,d:'벽을 새로 칠하고 지붕마다 커다란 장식을 올려요.',w:'덕수 아저씨',a:'벽이 낡아서 손님들이 그냥 지나치곤 했어요. 칠하는 건 우리가 다 같이 할게요!',b:'우리 지붕에 빵 올라간 거 보셨어요? 구경하러 온 손님들로 북적북적해요. 다 사장님 덕분이에요.',go:'쓱싹쓱싹, 벽을 칠하고',c:'칠도 다 말랐어요. 하나, 둘, 셋!'},
+ {n:'돌길',p:3000000,d:'울퉁불퉁한 찻길에 따뜻한 색 돌을 깔아요.',w:'순자 할머니',a:'비만 오면 길에 물이 고여서 발이 푹 젖었지. 돌을 깔면 참 좋겠네.',b:'아이고, 발이 편하네. 이제 매일 걸어서 올 수 있겠어.',go:'하나하나 돌을 깔고',c:'다 깔았네. 이제 불을 켜 봐요.'},
+ {n:'골목 문과 시계',p:5000000,d:'골목 이름을 단 커다란 문과 시계를 세워요.',w:'김 사장님',a:'이제 이 골목에도 이름이 있어야지. 다들 모여서 정했어. 뚕화골목!',b:'사장님 가게에 불이 켜지면서 골목이 다시 살아났잖아. 그래서 이 이름이야.',go:'영차영차, 문을 세우고',c:'시계도 잘 간다. 자, 하나, 둘, 셋!'}];
+// what people out for a walk say, by the way they talk; the last list goes by how far the alley has come
+export const ALK={a:['저녁 먹고 이 골목 한 바퀴 도는 게 요즘 낙이에요.','사장님도 산책 나오셨어요? 오늘도 고생 많으셨어요.'],t:['여기서 사진 찍으면 진짜 잘 나와요!','친구들한테도 이 골목 알려 줬어요.'],k:['사장님이다! 같이 놀아요!','저기 끝까지 달리기할 거예요!'],o:['바람이 좋네. 천천히 걷다 가요.','골목에 사람 소리가 나니 참 좋구먼.'],m:['오늘은 가게 문 닫고 나도 산책이야.','사장님 덕에 골목에 활기가 도네.']};
+export const ALV=['전구가 켜지니까 골목이 꼭 잔칫날 같아요.','꽃향기가 여기까지 나요.','지붕 위 커피잔 봤어요? 김도 나요!','돌길을 걸으면 또각또각 소리가 나요.','뚕화골목! 이름이 참 예뻐요.'];const yd=()=>S.place&&S.yd?S.f2?2:1:0;
 export function rules(){const e=lv(),k=Math.min(1,(S.day-1)/9),u=S.up;
- return {len:[200,200,225][e],pat:[135,95,68][e]*(u.lantern?1.25:1)*(u.radio?1.15:1)*(S.place?1.12:1)*(S.place&&u.cheong?1.1:1),gap:([19,15,11][e]-[5,4.5,4][e]*k)/(u.board?1.15:1)/(S.place&&e<2?1.12:1)/(S.place&&u.moon?1.1:1)/[1,1.12,1.22][yd()],max:Math.min(e?5:4,Math.round([1.6,2.4,3][e]+k*[1.8,2.2,2.2][e]))+(S.place&&e>1?1:0)+yd(),dlv:[.12,.38,.62],eta:[120,95,75][e],late:[150,120,95][e],tip:1+.1*['cat','plant','card',...(S.place?['screen']:[])].filter(x=>u[x]).length+.05*lvl()}}
+ return {len:[200,200,225][e],pat:[135,95,68][e]*(u.lantern?1.25:1)*(u.radio?1.15:1)*(S.place?1.12:1)*(S.place&&u.cheong?1.1:1),gap:([19,15,11][e]-[5,4.5,4][e]*k)/(u.board?1.15:1)/(S.place&&e<2?1.12:1)/(S.place&&u.moon?1.1:1)/[1,1.12,1.22][yd()],max:Math.min(e?5:4,Math.round([1.6,2.4,3][e]+k*[1.8,2.2,2.2][e]))+(S.place&&e>1?1:0)+yd(),dlv:[.12,.38,.62],eta:[120,95,75][e],late:[150,120,95][e],tip:1+.1*['cat','plant','card',...(S.place?['screen']:[])].filter(x=>u[x]).length+.05*lvl()+.03*(S.ay||0)}}
 // how many guests bring a lost fish back, how long the green time is, how long a fever lasts
 export const BACKN=()=>20,GREENX=()=>E3([1.5,1,1]),FEVT=()=>E3([18,15,12]);
 // ---- open until three guests have left hungry. One hour in the shop lasts HOUR seconds, the last of them quiet

@@ -113,8 +113,10 @@ class Tank extends Station{
  rings(){return this.s.filter(s=>s.c&&s.c.ph).map(s=>({r:s.r,a:'tank',p:s.p}))}
  reset(){this.s.forEach(s=>{if(s.o)s.o.removeFromParent();s.o=null;s.c=null;s.r.set(null);s.busy=0})}
  async tap(a,i,pt){if(a==='pick'){G.pick(i);return}
-  const near=(f)=>this.s.filter(f).sort((x,y)=>x.p.distanceTo(pt)-y.p.distanceTo(pt))[0];const rd=near(s=>s.c&&s.c.ph>0&&!s.busy);
-  if(rd&&(G.hold!=='em'||rd.p.distanceTo(pt)<.10||!near(s=>!s.o))){const s=rd;s.busy=1;const hand=G.hold==='em'?H.R:H.R;await hand.reach(s.p.clone().add(V(0,.13,0)),async()=>{const q=Q(s.c)||1;s.r.set(null);const o=s.o;snd('dip',.7);drops(s.p,6,[.95,.75,.35],.4);await tw(.07,e=>o.position.y=s.p.y+.035+.10*e,'o');o.removeFromParent();s.o=null;s.c=null;G.pop(q===2?'딱 좋아!':'푹 익었어요',s.p,q===2?'good':'ok');G.add('em',q,s.p.clone().add(V(0,.15,0)))});s.busy=0;return}
+  // the finger meets the front of the tank's box; what it points at is the skewer behind that, from the broth up to the stick
+  const o_=E.cam.getWorldPosition(V()),d_=pt.clone().sub(o_),far=(s,y)=>{const k=(y-o_.y)/d_.y;return Math.hypot(o_.x+d_.x*k-s.p.x,o_.z+d_.z*k-s.p.z)},off=s=>Math.min(far(s,.97),far(s,1.03),far(s,1.09));
+  const near=(f)=>this.s.filter(f).sort((x,y)=>far(x,.99)-far(y,.99))[0];const rd=this.s.filter(s=>s.c&&s.c.ph>0&&!s.busy).sort((x,y)=>off(x)-off(y))[0];
+  if(rd&&(G.hold!=='em'||off(rd)<.085||!near(s=>!s.o))){const s=rd;s.busy=1;const hand=G.hold==='em'?H.R:H.R;await hand.reach(s.p.clone().add(V(0,.13,0)),async()=>{const q=Q(s.c)||1;s.r.set(null);const o=s.o;snd('dip',.7);drops(s.p,6,[.95,.75,.35],.4);await tw(.07,e=>o.position.y=s.p.y+.035+.10*e,'o');o.removeFromParent();s.o=null;s.c=null;G.pop(q===2?'딱 좋아!':'푹 익었어요',s.p,q===2?'good':'ok');G.add('em',q,s.p.clone().add(V(0,.15,0)))});s.busy=0;return}
   if(G.hold!=='em'){const e=near(s=>s.o);G.say(e?'국물이 배는 중이에요':'어묵꼬치를 골라요');if(!e)G.flash('em');return}
   const s=near(s=>!s.o&&!s.busy);if(!s){G.say('육수통이 꽉 찼어요');return}if(!G.use('em'))return;s.busy=1;
   await H.L.reach(s.p.clone().add(V(0,.16,0)),async()=>{const o=s.o=skewer();o.position.copy(s.p).add(V(0,.13,0));o.rotation.set(rr(-.12,.12),rr(0,3),rr(-.16,.16));this.g.add(o);shadows(o);await tw(.12,e=>o.position.y=s.p.y+.13-.095*e,'i');snd('dip',.8);drops(s.p,9,[.95,.75,.35],.5);s.c=new Cook(6.5,45,30)});s.busy=0}

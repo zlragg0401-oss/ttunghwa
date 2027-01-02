@@ -345,3 +345,9 @@ body.live #ov.st{background:rgba(30,20,34,.40)}
 @media(max-width:599px) and (max-height:700px) and (orientation:portrait){#crew.many{grid-template-columns:repeat(2,25px);gap:3px}#crew.many .cr{height:19px;border-radius:7px}#crew.many .cr .it{inset:0 2px 3px}#crew.many .cr u{bottom:1px;height:2px}}
 @media(max-height:520px){#crew.many{display:flex;gap:3px}#crew.many .cr{width:28px;height:24px;border-radius:8px}#crew.many .cr .it{inset:1px 2px 4px}#crew.many .cr u{left:3px;right:3px;bottom:1px;height:2px}}
 .cwm #map .al::after{width:20px;height:20px;left:-3px;bottom:-3px;background-size:15px 15px,auto}
+
+/* a walk in the alley: one button and a line of help, the rest is the picture */
+#aw{position:fixed;inset:0;z-index:4;touch-action:none;cursor:grab}#aw:active{cursor:grabbing}#aw .btn{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top))}#aw p{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:14px;background:#fffaf0;color:#4a3224;font-size:16px;width:max-content;max-width:calc(100% - 32px);text-align:center;transition:opacity .4s;pointer-events:none}#aw.ok p,#aw.tk_ .btn{opacity:0;pointer-events:none}
+.mvp.al b small{font-size:.72em;opacity:.7;margin-left:4px}.mvp.al p strong{display:block;color:#b8431c}.mvp.al .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+/* short phone with many part-timers: while a delivery card is up, the left turn button stands beside their tiles */
+@media(max-width:599px) and (max-height:700px) and (orientation:portrait){.cwm #dlc.on~#rl{left:66px}}
